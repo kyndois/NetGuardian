@@ -1,2 +1,107 @@
 # NetGuardian
-Versiones del servidor NetGuardian para los centros.
+
+**Manage, protect and reset the shared Windows PCs of school labs, libraries and offices from one web console.**
+
+NetGuardian is self-hosted: one server runs inside the school, a small agent runs on each PC, and staff use the
+console in a browser. Free, with no subscriptions, licences or paid tiers.
+
+[**Download the latest release**](https://github.com/kyndois/NetGuardian/releases/latest) ·
+[User manual](MANUAL.md)
+
+![The PCs page: every lab PC with its connection, protection and session](screenshots/pcs-list.png)
+
+---
+
+## What it does
+
+**Keep every PC as it should be**
+- Restores PCs to a saved state (the *baseline*): the whole disk on Windows Education and Enterprise (Unified Write
+  Filter), the users' folders on Windows Pro and Home.
+- Restore on restart, on sign-out, after idle time, hourly, daily, weekly or on demand.
+- Maintenance mode, new baselines and software installs that survive the restore.
+
+**Run the classroom**
+- Live thumbnails of every screen, view a screen, or take remote control in the browser.
+- Messages, screen lock, show your screen on every PC, open a web page.
+- Cut internet but leave the sites you allow, such as Google Classroom.
+- Send files to the PCs and collect students' work as one zip per PC.
+- Quick polls (anonymous by default) and class activity monitoring.
+
+**Look after the PCs**
+- Install MSI/EXE software silently, see and uninstall installed programs.
+- Windows Update from the console, with protection handled for you.
+- PowerShell script library, an administrator terminal, running programs, services and event logs.
+- Rename PCs, set IP addresses, Wake-on-LAN, restart and shut down with a countdown.
+- Block USB storage, sound, CD/DVD and internet, and block websites or programs by timetable.
+
+**Know what is going on**
+- Dashboard, hardware health (disks, SSD wear, battery, CPU temperature), Wi-Fi or cable link speed.
+- History of starts, shutdowns, wrong passwords and blue screens; CSV exports for inventories and reports.
+- Telegram alerts: blue screens, power cuts, malware, Defender off, failing disks, hardware changes, high
+  temperature, wrong administrator passwords and more.
+- A full log of what every admin did.
+
+**Built for schools**
+- Admin accounts with fine-grained permissions, limited to their own labs.
+- Groups by lab or building, and PC types that keep staff PCs out of reach.
+- Clone a lab from one model PC: clones join by themselves in the right group.
+- Signed commands, https, daily backups, and signed automatic updates for the server and the agents.
+- The school's own name, logo, colours and language (English or Spanish).
+- Optional UniFi (access points and WiFis) and MikroTik (interfaces, DHCP, firewall) pages.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Classroom actions for the selected PCs](screenshots/classroom-menu.png) | ![Details of one PC](screenshots/pc-details.png) |
+| **Classroom tools** for the selected PCs | **Details of each PC**: system, protection, hardware health, network |
+| ![Dashboard](screenshots/dashboard.png) | ![Telegram alerts settings](screenshots/telegram-alerts.png) |
+| **Dashboard**: what needs attention at a glance | **Telegram alerts**: choose what reaches your phone |
+
+*Screenshots taken with simulated PCs.*
+
+## Requirements
+
+| | |
+|---|---|
+| **Server** | A Windows 10/11 or Windows Server PC (64-bit) that is always on, reachable by the PCs |
+| **PCs** | Windows 10 or 11, 64-bit. Students on standard (non-administrator) accounts |
+| **Full-disk restore** | Windows Education or Enterprise with the Unified Write Filter feature |
+| **Console** | A current Chrome, Edge or Firefox |
+| **Ports** | 8080 (agents, http) and 8443 (console, https), both configurable |
+
+## Getting started
+
+1. **Download** `netguardian-server.msi` from the [latest release](https://github.com/kyndois/NetGuardian/releases/latest).
+2. **Install it** on the server PC. The wizard asks for the school's name, logo, theme, ports and folders.
+3. **Open the console** at `https://<server>:8443`. Send the installation id it shows to your NetGuardian provider
+   to get the activation code, then create the owner account.
+4. **Trust the certificate**: on the sign-in page, download the server certificate and install it in *Trusted Root
+   Certification Authorities* on the computers you use the console from.
+5. **Add PCs**: create a group and an install token in the console, then install `netguardian-agent.msi` on each PC,
+   by hand or silently:
+
+   ```bat
+   msiexec /i netguardian-agent.msi SERVER=http://server:8080 TOKEN=lk_... /qn
+   ```
+
+The PCs appear in the console within a minute. The full guide is in the [user manual](MANUAL.md).
+
+## Updates
+
+The server checks this repository every 6 hours. A new version is used only if it is signed by NetGuardian; it
+installs by itself at night (or when the owner presses **Install**), and the agents on the PCs update themselves
+from the server. Each release lists what changed.
+
+## Release files
+
+| File | What it is |
+|---|---|
+| `netguardian-server.msi` | The server installer, with the console and the agent for the PCs |
+| `netguardian-update.json` | The signed description of the release that servers use to update themselves |
+
+## Privacy
+
+Everything stays on the school's server. Nothing is sent outside except the Telegram alerts you turn on (PC and
+administrator account names), the update check against this repository, and what you choose to share with support
+through a time-limited diagnostic code.

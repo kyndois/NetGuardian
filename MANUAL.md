@@ -1,0 +1,1252 @@
+# NetGuardian User Manual
+
+Version 0.1.72 · December 2026
+
+NetGuardian is a free, self-hosted console to manage, protect and reset the shared Windows PCs of school labs,
+libraries and offices. One server runs in the school; each PC runs a small agent; staff use the console in a web
+browser. There are no subscriptions, licences or paid tiers.
+
+This manual is for the people who install NetGuardian and for the staff who use it every day: IT technicians,
+teachers and administrators. Labels are written as the console shows them in English. In Spanish the same
+controls carry the Spanish name (for example **Restore** is **Restaurar**). Switch the language with **ES / EN**
+at the top right of the console.
+
+---
+
+## Contents
+
+1. [How NetGuardian works](#1-how-netguardian-works)
+2. [Requirements](#2-requirements)
+3. [Installing the server](#3-installing-the-server)
+4. [First start: activation and owner account](#4-first-start-activation-and-owner-account)
+5. [Signing in](#5-signing-in)
+6. [A tour of the console](#6-a-tour-of-the-console)
+7. [Adding PCs](#7-adding-pcs)
+8. [Groups and PC types](#8-groups-and-pc-types)
+9. [Protection and restore](#9-protection-and-restore)
+10. [Working with selected PCs](#10-working-with-selected-pcs)
+11. [Results and pending actions](#11-results-and-pending-actions)
+12. [Power](#12-power)
+13. [Classroom tools](#13-classroom-tools)
+14. [Remote control, screens and the administrator terminal](#14-remote-control-screens-and-the-administrator-terminal)
+15. [Files](#15-files)
+16. [Software](#16-software)
+17. [Maintenance](#17-maintenance)
+18. [PC settings, restrictions and timetable blocks](#18-pc-settings-restrictions-and-timetable-blocks)
+19. [Monitoring: dashboard, details, health and history](#19-monitoring-dashboard-details-health-and-history)
+20. [Exporting data](#20-exporting-data)
+21. [Activity and Log](#21-activity-and-log)
+22. [Admins and permissions](#22-admins-and-permissions)
+23. [Settings](#23-settings)
+24. [Telegram alerts](#24-telegram-alerts)
+25. [Network: UniFi and MikroTik](#25-network-unifi-and-mikrotik)
+26. [Companion programs](#26-companion-programs)
+27. [Server administration](#27-server-administration)
+28. [Troubleshooting](#28-troubleshooting)
+29. [Security and privacy](#29-security-and-privacy)
+30. [Appendix](#30-appendix)
+
+---
+
+## 1. How NetGuardian works
+
+NetGuardian has three parts:
+
+| Part | Where it runs | What it does |
+|---|---|---|
+| **Server** | One Windows PC that is always on (`netguardian-server.msi`) | Keeps the database, serves the console, talks to every agent, sends alerts, makes backups |
+| **Console** | Any browser that can reach the server | Where staff see the PCs and act on them |
+| **Agent** | Each managed PC (`netguardian-agent.msi`) | A Windows service that reports the PC's state and carries out commands |
+
+Every command sent to a PC is signed with the school's own key. The agent checks the signature before it acts, so
+only your server can control your PCs. Everything staff do is written to the **Log**.
+
+Around them there is a family of small programs, the **AnyGuardian** family, which share the school's name, logo,
+colours and language:
+
+- **ConfigGuardian**: changes the school's look and the integrations, on the server's PC.
+- **BugGuardian**: shows NetGuardian support what is going wrong (read only).
+- **VisorGuardian**: opens reports and exported files in a readable window.
+- **Diagnostic tool** (*Diagnóstico de NetGuardian*): checks why a PC or the server is not working.
+- **DeskGuardian**: an optional remote desktop tool that NetGuardian can deploy and launch.
+- **NetGuardian desktop app** and **Android app**: the console in its own window.
+
+These are described in [section 26](#26-companion-programs).
+
+### What works offline
+
+- PCs keep applying their protection, restore schedule, restrictions and timetable blocks when the server is down.
+- Commands to a PC that is off wait on the server until it connects, unless they expire first (each command has its
+  own lifetime, shown in its dialog).
+- The console needs the server. The server needs internet only for updates, Telegram alerts and Windows/Defender
+  updates on the PCs.
+
+---
+
+## 2. Requirements
+
+**Server PC**
+
+- Windows 10, Windows 11 or Windows Server, 64-bit, always on.
+- A fixed IP address or a DNS name the PCs can reach.
+- Two free TCP ports: **8080** (http, used by the agents) and **8443** (https, used by the console). Both can be changed.
+- Disk space for the database, uploaded installers, collected files and 14 daily backups.
+- Microsoft WebView2 Runtime for BugGuardian, VisorGuardian and ConfigGuardian. Windows 10 and 11 have it; on
+  Windows Server the installer adds it when there is internet.
+
+**Managed PCs**
+
+- Windows 10 or 11, 64-bit.
+- Network access to the server's http port.
+- Students must use **standard** (non-administrator) Windows accounts.
+- Full-disk restore needs Windows **Education** or **Enterprise** with the Unified Write Filter (UWF) feature. On
+  **Pro** and **Home**, NetGuardian restores the users' folders instead (see [section 9](#9-protection-and-restore)).
+
+**Console**
+
+- A current Chrome, Edge or Firefox.
+- **Show my screen** needs the console opened over https (or on the server itself with `localhost`).
+
+---
+
+## 3. Installing the server
+
+The same `netguardian-server.msi` serves every school. Each school's identity and settings live in a file,
+`config.inf`, and in the shared brand file `anyguardian.inf`.
+
+### 3.1 With the wizard
+
+Run the MSI as administrator on the server PC. The first time it asks, in 7 steps:
+
+1. **Identity**: the application's name, the school's name and a welcome text for the sign-in page.
+2. **Logo**: full path to a `.png`, `.svg` or `.ico` of at most 1 MB. Empty: NetGuardian's logo.
+3. **Theme**: Pizarra, Tinta, Ladrillo, Grafito, Ciruela or Océano; whether the console opens light, dark or like
+   the computer; and the language (Spanish or English).
+4. **Network**: the http port (PCs) and the https port (console). They must differ.
+5. **Class files**: the folder on the PCs used to send and collect files, and a folder on the server where collected
+   files are saved.
+6. **Security**: the password recovery key. Optional. Use at least 20 random letters or digits, never the school's
+   tax number or anything public. A shorter key is ignored.
+7. **Summary** and **Install**.
+
+The installer:
+
+- installs the **NetGuardian Server** Windows service, with its own Node.js and embedded database;
+- opens the ports in Windows Firewall for the server program;
+- keeps its data in `C:\ProgramData\AnyGuardian\NetGuardian\Server` (kept if you uninstall);
+- installs **ConfigGuardian**, **BugGuardian** and **VisorGuardian** with Start menu shortcuts;
+- creates the scheduled task **NetGuardian\Actualizar**, which installs server updates.
+
+Upgrading to a newer version asks nothing: the existing settings are kept.
+
+### 3.2 Silent install (several identical servers)
+
+Prepare a `school.inf` (you can copy `config.inf` from an installed server). If it names a logo, put the logo next to
+it. Then, as administrator, with the full path:
+
+```bat
+msiexec /i netguardian-server.msi /qn INF=C:\Install\school.inf
+```
+
+Or pass the values directly:
+
+```bat
+msiexec /i netguardian-server.msi /qn NOMBRE="North Labs" CENTRO="North High School" TEMA=tinta PORT=8080 HTTPS_PORT=8443 LOGO=C:\Install\logo.png CARPETA_RECOGIDA=D:\Collected
+```
+
+Add `AUTO_UPDATE=""` to install server updates only by hand (see [section 23.2](#232-updates)).
+
+### 3.3 https and the certificate
+
+The server makes its own certificate and serves the console on `https://<server>:8443`. Pages opened over http are
+sent to https. The agents keep enrolling over http, then move to an encrypted connection pinned to the server's key.
+
+Browsers warn about the certificate until it is trusted. On the sign-in page, **Download the server certificate**
+gives you `netguardian-server.crt`. Install it in **Trusted Root Certification Authorities** on each computer
+that opens the console, or deploy it by Group Policy. Without it, browsers warn and do not offer to save the
+password.
+
+To reach the console by an internet name or a public IP, add them in **Settings > https certificate** (see
+[section 23.4](#234-https-certificate)).
+
+---
+
+## 4. First start: activation and owner account
+
+Open the console (`https://<server>:8443`). The first page is **Set up your console**:
+
+1. **This installation's id** (for example `VEC5-8GKG-46Q4`). Send it to whoever gave you NetGuardian. They make
+   this server's **Activation code** from it. The id does not change when the service restarts, so a code already
+   sent stays valid.
+2. **Activation code**: paste it as you received it. It works only for this server.
+3. **School or organisation name** and **Time zone**. All schedules (restores, timetable blocks, reports) use this
+   time zone.
+4. **Your name**, **User name** and **Password** (at least 12 characters).
+5. **Create and sign in**.
+
+This account is the **Owner**. The owner has every permission, sees every PC and is the only one who can change
+server-wide settings (updates, backups, alerts, certificate). This screen appears only once.
+
+---
+
+## 5. Signing in
+
+Open the console address and enter your **User name** and **Password**. After several wrong tries the sign-in page
+asks you to wait a minute.
+
+**Forgot your password?** works only if the server has a recovery key (`ClaveRecuperacion` in `config.inf`). Type your
+user name, the **Secret key** and a **New password**. After 15 minutes of failed tries it asks you to wait. Otherwise,
+the owner sets a new password in **Admins** ([section 22](#22-admins-and-permissions)).
+
+The sign-in page also offers:
+
+- **Download the agent for the PCs** (`netguardian-agent.msi`).
+- **Download the server certificate**.
+
+**Sign out** is the icon at the top right.
+
+---
+
+## 6. A tour of the console
+
+### 6.1 Layout
+
+- **Left menu**: **PCs**, **Dashboard**, **Activity**, **Log**, **UniFi** and **MikroTik** (when set up), and at the
+  bottom **Admins** and **Settings**. **Collapse** / **Expand** shrinks it to a rail of icons. On a phone the menu
+  becomes tabs.
+- **Header**: the school's name and logo, **Search PCs** (by name, IP or user), **ES / EN**, the light/dark button and
+  **Sign out**.
+- **Status bar** (bottom): total PCs, how many are online, **Live** (or **Reconnecting…** if the connection to the
+  server dropped) and your name.
+
+The console updates by itself: no need to reload.
+
+### 6.2 The PCs page
+
+At the top, the page title shows three figures: **online**, **protected** and **warnings** (low disk, failing
+hardware, password attempts). When some PCs wait for a restart after Windows updates, a fourth figure shows
+**waiting for a restart**.
+
+The **toolbar** has:
+
+- the **group picker**: **All PCs** or one of your groups ([section 8](#8-groups-and-pc-types));
+- **{shown} of {total}**;
+- **Show offline** (off by default), **Only protected** and **Only those waiting for a restart**;
+- **List** / **Classroom**: a table, or a grid of live screen thumbnails ([section 14.3](#143-the-classroom-view)).
+
+### 6.3 The list
+
+By default the list shows **Status**, **Name**, **Session**, **Last seen** and **Agent version**. **Session** shows who
+is signed in now, or the last user and when.
+
+**Columns** (the icon at the right of the header row) adds or removes columns: **IP**, **System**, **Windows version**,
+**Protection**, **Restores**, **Last restore**, **Last baseline**, **Free disk**, **Total disk**, **Memory**, **Model**,
+**Health**, **Connection** and others. **Default columns** brings back the five above. Your choice is kept in this
+browser.
+
+**Connection** shows **WiFi** when the PC reaches the server over Wi-Fi, or the cable's speed (for example
+**100 Mbps** or **1000 Mbps**).
+
+Click a column header to sort by it. An **Old** badge next to the agent version means the server carries a newer
+agent.
+
+The arrow at the end of each row opens the PC's details: four figures (protection, Windows Update, free disk,
+health) and the sections **System**, **Protection**, **Computer**, **Network**, **Status** and **DeskGuardian**.
+
+### 6.4 Selecting PCs
+
+Tick the box of each PC, or the header box for all those shown. Shift+click ticks a range. The **selection bar**
+appears along the bottom with the actions you may use ([section 10](#10-working-with-selected-pcs)).
+
+**Right-click** a PC (or the **…** button on a thumbnail) for its own menu: **View screen**, **Remote control**,
+**PC details**, **History**, **Pending actions**, **Health report**, **Move to group**, **PC type**,
+**Remove from the console…** and others. With several PCs ticked, the right-click menu acts on all of them.
+
+---
+
+## 7. Adding PCs
+
+### 7.1 Create a group and a token
+
+Every install token belongs to a group: PCs installed with it land in that group.
+
+1. Create a group for the lab ([section 8](#8-groups-and-pc-types)).
+2. Open **Settings > Tokens > Tokens…**, or **Install token** in the group's menu.
+3. Pick the **Group**, give the token a name if you like and press **Create token**.
+
+The token never expires. You can see it again from the group's menu. If it leaks, **Revoke** it and create another.
+
+### 7.2 Install the agent
+
+**By hand**: download `netguardian-agent.msi` (from the token dialog or the sign-in page), open it on the PC and
+enter the server address and the token.
+
+**Silently** on many PCs (Group Policy, Intune, PDQ), as administrator:
+
+```bat
+msiexec /i netguardian-agent.msi SERVER=http://server:8080 TOKEN=lk_... /qn
+```
+
+The service enrols itself and retries every minute until the server answers. The PC appears in the console within
+a minute.
+
+**If the install stops with error 2502 or 2503**, Windows could not use its temporary folder. The token dialog shows a
+PowerShell command to paste as administrator on that PC: it downloads the agent from the server and installs it with
+the token.
+
+**A PC will not install or does not show up?** Use the diagnostic tool ([section 26.4](#264-diagnostic-tool)).
+
+### 7.3 Cloning a lab from one model PC
+
+Preparing one PC and copying its disk to the rest is the fastest way to set up a lab. NetGuardian supports it:
+
+1. **Model PC**: install Windows, the lab's programs and the agent (with a token). Check that it appears in the
+   console, put it in its group and choose its settings.
+2. **Clone** its disk to the other PCs with a sector-by-sector tool (Clonezilla, Macrium Reflect or your maker's
+   tool). PCs of the same model are best: they share drivers.
+3. **Switch on the clones** with network. Within a minute they appear in the same group with the same settings, all
+   with the model's Windows name. The Log says "X joined as a clone of Y".
+4. **Rename** them: select the group, **Rename**, pattern `LAB1-PC{n}` ([section 17.9](#179-rename)).
+
+Notes:
+
+- **Domain PCs**: run Sysprep on the model before cloning, or join each clone to the domain again. In a workgroup,
+  the direct clone works.
+- **Boards with no identifier**: some generic boards report an empty or shared id. NetGuardian then uses the system
+  disk's serial number and the built-in network cards to tell PCs apart. If it still cannot tell, it asks
+  (see below).
+- **Replacing a PC's motherboard** makes it appear as a new PC with the same groups and settings. The old entry stays
+  offline; you can remove it.
+
+### 7.4 "May be the same PC"
+
+When a new entry may be a PC already in the console (same board id and nothing else to tell them apart), a notice
+appears above the list:
+
+- **Merge with {old}**: the PC keeps the old entry's history, groups and settings. Allowed only while the old entry
+  is offline, and only for agents 0.1.61 or later (older ones update themselves first).
+- **They are different**: both entries stay.
+
+### 7.5 Removing a PC
+
+Right-click the PC > **Remove from the console…**, type its name to confirm and press **Remove from the console**.
+Only a PC that is off can be removed. Its entry, settings, groups and results are deleted; the Log keeps what
+happened. This cannot be undone.
+
+If the agent is still installed on that PC, it shows as a rejected connection when it starts. Uninstall the agent
+first, or enrol the PC again with a token.
+
+---
+
+## 8. Groups and PC types
+
+### 8.1 Groups
+
+Groups organise PCs by lab, building or site. They can have subgroups. A PC can be in several groups.
+
+In the **group picker** on the toolbar:
+
+- **New group** / **New subgroup**, **Rename**, **Delete group** (PCs are not deleted, they only leave the group;
+  subgroups are deleted too);
+- **Install token** for the group;
+- drag PCs onto a group to add them.
+
+From the selection bar: **Group > Add to {name}** or **Remove from {name}**. From a PC's menu: **Move to group**.
+
+Admins can be limited to some groups ([section 22](#22-admins-and-permissions)). They then see only those PCs.
+
+### 8.2 PC types
+
+Each PC can have one type: **Teacher**, **Administration**, **Classroom** or **Office**. Set it with **PC type** in the
+selection bar or the PC's menu. A typed PC is seen and managed only by the owner and by admins with that type's right
+(**See teachers' PCs**, **See Administration PCs**, **See Classroom PCs**, **See Office PCs**). Use it to keep staff
+PCs out of the reach of lab technicians or teachers.
+
+---
+
+## 9. Protection and restore
+
+Protection makes a PC return to a saved state, the **baseline**, so whatever students change is undone.
+
+### 9.1 How it works on each Windows edition
+
+| Edition | What is restored | How |
+|---|---|---|
+| **Education / Enterprise** (Unified Write Filter on) | The whole system disk | Every change is written to a temporary layer that is thrown away at each restart |
+| **Pro / Home** | Every standard user's profile and `C:\Users\Public` (desktop, documents, downloads, wallpaper, browser data, caches) | The folders are mirrored back from the copy saved with the baseline |
+| Other | Nothing | **Restore not available** |
+
+On Pro and Home, programs installed for the whole PC and Windows settings are not restored. After a power cut, the
+restore is done at the next start (signing out whoever got in first).
+
+With protection on, the agent also:
+
+- turns off Windows Fast Startup (a shutdown must really restart the agent);
+- gives services 3 minutes to stop when Windows shuts down;
+- sets Windows Update to notify only, so Windows never restarts by itself.
+
+### 9.2 Turning protection on and off
+
+From the selection bar, **Protection**:
+
+- **Turn protection on**: the PCs restart. After that, every change is discarded when they restore.
+- **Turn protection off** (*maintenance*): the PCs restart and changes are kept, so you can install programs or change
+  settings. When you are done, save a new baseline to protect them again.
+- **New baseline**: what is on the PC now becomes the state it returns to. The PCs restart and save the user folders
+  as they are. On Pro and Home protection can stay on while you do it. On Education and Enterprise, turn protection
+  off first, make the changes, then save the baseline.
+- **Restore**: the PCs restart and return to their baseline now. Anything not saved is lost.
+
+The **Protection** column and the PC's details show **On**, **Off (maintenance)** or **Not available**.
+**Last restore** shows when the last restore ran, whether it worked and how long it took (**Failed** with the reason
+otherwise). **Last baseline** shows its date; the filter **Old baseline (30+ days)** finds stale ones.
+
+### 9.3 When PCs restore
+
+In the selection bar, **Settings** > **When they restore**:
+
+| Option | Meaning |
+|---|---|
+| **On restart** | Every restart restores |
+| **On sign-out** | When the user signs out (on Pro, without restarting) |
+| **After idle time** | After the given **Minutes idle** |
+| **Every hour** | At the given **Minute past each hour** |
+| **Every day** | At the given **Time** |
+| **First start of the day** | The first time the PC starts each day |
+| **Every week** | On the given **Day** and **Time** |
+| **Manually only** | Only when you press **Restore** |
+
+With the write filter on, every restart also restores; these options add extra restores. Times use the school's time
+zone. A clock icon next to a PC means its settings are **Waiting to apply** (it is offline and gets them when it
+connects).
+
+---
+
+## 10. Working with selected PCs
+
+Select PCs, then use the selection bar along the bottom. On narrow screens, groups that do not fit go into **More**.
+You see only the actions your permissions allow. When one online PC is selected, **View screen** is the main button.
+
+| Group | Actions |
+|---|---|
+| **Power** | **Restart**, **Shut down**, **Power on**, **Sign out**, **Sign in…** |
+| **Classroom** | **Message**, **Lock** / **Unlock**, **Show my screen**, **Cut internet…** / **Give internet back**, **Open web page**, **Poll**, **Past polls**, **Monitor the class** |
+| **Protection** | **Restore**, **New baseline**, **Turn protection on**, **Turn protection off** |
+| **Remote** | **Remote control**, **View screen**, **Terminal (administrator)…**, **Running programs…**, **Services**, **Errors and warnings** |
+| **Files** | **Send files**, **Collect files**, **Settings** (file folders) |
+| **Maintenance** | Scripts: **Scripts and library…**; Clean-up and antivirus: **Free disk space**, **Defender: quick scan**, **Defender: update signatures**, **Install Windows updates**; Programs: **Install software**, **Programs**, **Install DeskGuardian**, **Update agent**; This PC: **History**, **Rename**, **IP address** |
+| **Settings** | Restore schedule, restrictions, taskbar icon, timetable blocks |
+| **Group** | Add to or remove from a group |
+| **PC type** | Teacher, Administration, Classroom, Office or none |
+| **Export** | CSV reports ([section 20](#20-exporting-data)) |
+
+**Clear selection** empties the selection.
+
+Dangerous actions ask for confirmation and say how many PCs are affected, how many are offline and what happens to
+them, and which PCs will refuse (for example a PC with the write filter on when you rename it).
+
+---
+
+## 11. Results and pending actions
+
+### 11.1 The Results panel
+
+Each command opens the **Results** panel. It shows, per PC: **Queued**, **Sent**, **Running**, **Succeeded**,
+**Failed**, **Expired**, **Skipped** or **Canceled**, and **{done} of {total} finished**.
+
+- Filter by **All**, **Failed** or **Waiting**.
+- **Show output** shows what a script or command printed.
+- **Export** saves the results; **Download zip** downloads collected files.
+- The panel keeps every command sent from the PCs page: the newest is open, older ones are folded and still update.
+  **Remove {name} from the list** removes one. The list is lost when you reload or close the page.
+
+### 11.2 Commands to PCs that are off
+
+A command sent to an offline PC waits on the server and runs when the PC connects, unless it expires first. Each
+dialog says how long it waits: for example, software installs wait 7 days, scripts 1 hour, Windows updates 24 hours,
+the internet cut 2 hours. Some actions (opening a web page, Show my screen) only reach PCs that are on.
+
+Right-click a PC > **Pending actions** lists what waits for it, who sent it and when it expires. **Cancel** removes
+one: the PC will not get it.
+
+---
+
+## 12. Power
+
+- **Restart** and **Shut down**: optional **Countdown** (0 to 60 seconds or minutes) and **Reason**, which students see
+  in the countdown. With 0, it happens without warning. Anyone using the PC loses unsaved work.
+- **Power on**: sends a Wake-on-LAN signal to the selected PCs that are off. Each PC must have been on once with the
+  agent (so its MAC is known), and Wake-on-LAN must be enabled in its BIOS and network card.
+- **Sign out**: signs out whoever is using the PC, without asking. PCs that restore on sign-out restore then.
+- **Sign in…**: signs out whoever is signed in and signs in the given **User** (and **Domain**, empty for a local
+  account) without restarting. Then the PC's previous automatic sign-in comes back. The password is not stored on
+  the server.
+
+---
+
+## 13. Classroom tools
+
+### 13.1 Message
+
+Shows a text of up to 500 characters on the screen of the selected PCs.
+
+### 13.2 Lock and Unlock
+
+**Lock** covers the screen of the selected PCs: nobody can use them until you **Unlock** them. The list shows
+**Screen locked**.
+
+### 13.3 Show my screen
+
+Shares your screen (or a window or tab) with the selected PCs, full screen. PCs that are off join when they start.
+A slim strip at the top of the console shows how many PCs are watching, **Switch** (to share something else) and
+**Stop showing**. Press **Hide** in the browser's own sharing bar so it does not cover your screen. The PCs' screens do
+not go to sleep while they show it.
+
+It needs the console over https (or on the server itself, with `localhost`).
+
+### 13.4 Cut internet and Give internet back
+
+**Cut internet…** leaves only the console and the websites you list open, in Chrome, Edge and Firefox.
+
+- **Allowed websites**: one per line, for example `classroom.google.com/*`. Each one includes its subdomains.
+  **Add:** offers ready-made lists such as Google Classroom.
+- It lasts until the PC restarts or shuts down, or until you press **Give internet back**.
+- PCs that are off get the cut if they start within 2 hours.
+- Students see a page that says internet is blocked for the lesson, and which sites they can open.
+- Other programs with their own connection can still go out.
+
+**Give internet back** opens every website again, except the timetable blocks.
+
+### 13.5 Open web page
+
+Opens an http or https address in each PC's default browser, in the student's session. Only PCs that are on.
+
+### 13.6 Polls
+
+**Classroom > Poll** asks the selected PCs a question with several options. Each PC shows a window to vote.
+
+- **Anonymous** (default): nobody knows who voted what. Totals show when the vote closes, and only with 3 votes or
+  more. Needs at least 3 PCs.
+- **Not anonymous**: you see each PC's vote and its Windows account. Students are told before voting.
+
+While it runs, a bar shows **{voted} of {pcs} voted**. **Close the vote** ends it; **Show to the students** shows the
+result on the PCs; **Finish** deletes who voted what (the question and totals stay). Who voted what is also deleted
+24 hours after closing. Totals are kept 90 days. **Past polls** lists them.
+
+A poll counts PCs, not people. PCs with an old agent show as **Not received**.
+
+### 13.7 Class monitoring
+
+**Classroom > Monitor the class** records, every 5 minutes, which programs and websites each selected PC uses. A
+notice at the top shows **Monitoring the class since {time}**; **View or stop** opens it; **Stop and see the summary**
+asks the PCs for the last part and keeps the summary.
+
+- **Last 30 minutes** asks the PCs what they remember of the last half hour, even without monitoring. Nothing is
+  kept.
+- **Earlier monitorings** lists past summaries (kept 30 days), by class and **By PC**. **Delete** removes one.
+
+---
+
+## 14. Remote control, screens and the administrator terminal
+
+### 14.1 View screen
+
+Right-click a PC > **View screen** (or double-click its thumbnail in the classroom view) shows its screen large,
+refreshed several times a second. It is view only and the student is not told.
+
+### 14.2 Remote control
+
+**Remote > Remote control** (one online PC) opens the PC's desktop in the browser. The connection goes through the
+server; the PC opens no ports.
+
+- **View only** / **Control**: watch without touching, or take the mouse and keyboard.
+- **Ctrl+Alt+Supr** sends Ctrl+Alt+Del.
+- **Quality: sharp** / **Quality: fast**: fast sends smaller pictures for Wi-Fi or a far server. Remembered on this
+  device.
+- **Full screen** and **Disconnect**.
+
+A dropped connection reconnects by itself up to 3 times. Sessions have a time limit. The Log records who controlled
+which PC and for how long.
+
+If **DeskGuardian** is installed on the PCs and on the server, **Control with DeskGuardian** is offered too
+([section 26.6](#266-deskguardian)).
+
+### 14.3 The classroom view
+
+**Classroom** (next to **List**) shows a small picture of every PC's screen, about every 10 seconds, with who is signed
+in. A click selects a PC; a double-click shows its screen large; **…** opens its menu. **Refresh all** asks for new
+pictures. It needs the remote control right. Pictures are kept only in the server's memory. Opening the view is
+logged once per admin every half hour.
+
+### 14.4 Terminal (administrator)
+
+**Remote > Terminal (administrator)…** (one online PC) opens PowerShell on the PC, full screen in the console. It
+runs as **SYSTEM**: whatever you type runs with full rights on the PC.
+
+- It uses the same tunnel as remote control: the PC opens no ports.
+- The window adapts to the console's size; colours and keys work as in a normal terminal.
+- **Close terminal** ends PowerShell and everything started from it. Typing `exit` closes it too.
+- It needs the **Run commands** permission.
+- The Log records who opened it, on which PC and for how long. It never records what was typed.
+
+On PCs with the write filter on, changes last until the next restore.
+
+Needs agent 0.1.72 or later.
+
+### 14.5 Running programs, services and errors
+
+All three need one online PC:
+
+- **Running programs…**: applications and background programs with their memory use. **End** closes one at once,
+  without asking the student (unsaved work is lost). **Show Windows processes too** lists system processes, which
+  cannot be ended. Refreshes by itself.
+- **Services**: every Windows service with its state and startup type. **Start**, **Stop** and **Restart** run a signed
+  script recorded in Activity.
+- **Errors and warnings**: Windows' System and Application logs from the last 48 hours, newest first. Filter by level
+  or search by source, text or code.
+
+---
+
+## 15. Files
+
+### 15.1 Send files
+
+**Files > Send files**: **Upload file**, choose it and **Send**. It is put in a folder on each PC (by default `Clase` on
+the shared desktop, writable by students). **Open it as soon as it arrives** opens it on the student's screen with
+their usual program; programs and scripts are never opened this way. On protected PCs the folder goes at the next
+restore, like everything else.
+
+### 15.2 Collect files
+
+**Files > Collect files** zips that folder on each PC and uploads it: one zip per PC in **Results** (**Download zip**).
+If the server has a collection folder set, it also unpacks them there: one folder per collection (date and time) and
+one folder per PC inside. Zips are kept 30 days. Collect before shutting down or restoring the PCs.
+
+### 15.3 File settings
+
+**Files > Settings** shows the **Folder on the PCs** and where collected files are saved on the server. They are
+changed in the server's `config.inf` (`[Aula]` section, see [section 27](#27-server-administration)).
+
+---
+
+## 16. Software
+
+### 16.1 Install software
+
+**Maintenance > Install software**:
+
+1. **Upload MSI or EXE** (up to 2 GB). Uploaded installers are kept on the server for every lab.
+2. For an **EXE**, give its **Silent install arguments** (**Common arguments** offers typical ones: NSIS `/S`, Inno
+   Setup `/VERYSILENT`…). Each vendor has its own: try on one PC first.
+   For an **MSI**, it installs silently by itself; add vendor properties if needed (for example `ALLUSERS=1`).
+3. **Save as the new baseline after installing**: on, the program stays when the PC restores; off, it is a temporary
+   install that disappears at the next restore.
+4. **Install on {n} PCs**.
+
+On Pro and Home with protection on, it installs at once, without restarts (the shortcuts it puts in Public are saved
+into the baseline). Under the write filter the PC restarts into maintenance, installs and turns protection back on.
+PCs that are off install when they start, within 7 days. The results show each step (downloading, installing,
+restarting).
+
+### 16.2 Programs (inventory and uninstall)
+
+**Maintenance > Programs** lists the programs installed on the selected PCs (the machine-wide "Apps & features" list),
+grouped, with how many PCs have each. **Uninstall** removes one silently: MSIs with `msiexec /x`, others with their own
+quiet command or the **Silent arguments** you give. PCs with the write filter must be in maintenance first, or the
+program comes back at the next restore.
+
+---
+
+## 17. Maintenance
+
+### 17.1 Scripts and library
+
+**Maintenance > Scripts and library…** runs PowerShell as SYSTEM on the selected PCs, with a **Time limit**. Output and
+errors show in Results. PCs that are offline run it if they connect within the hour. On PCs with the write filter,
+changes last until the next restore.
+
+- **Library**: ready-made scripts grouped by **Network**, **Printing**, **Windows Update**, **System and maintenance**,
+  **Users** and **Antivirus (Defender)** (the full list is in the [appendix](#303-script-library)).
+- **My own script**: type or paste your own.
+- **Save to the library** keeps a script for the school (**Saved at this school**); **Save changes…** and **Delete**
+  manage them.
+
+Every script run is recorded in the activity log.
+
+### 17.2 Free disk space
+
+Deletes temporary files, Windows Update downloads, Windows' browser caches and every user's recycle bin. Results show
+how many MB each PC freed. With protection on, do it in maintenance or it all comes back on restart.
+
+### 17.3 Defender
+
+- **Defender: quick scan**: a few minutes; the PC stays usable. The result shows in Results.
+- **Defender: update signatures**: downloads the latest signatures. Needs internet.
+
+### 17.4 Install Windows updates
+
+Searches, downloads and installs security and quality updates on the selected PCs. Drivers, feature upgrades and
+preview updates are left out. It can take hours and restart the PC several times.
+
+- Each PC shows where it is: **Searching for updates**, **Downloading %**, **Installing %**, **Waiting until nobody is
+  using it**, **Updated** or **Update failed**.
+- It never restarts while someone is using the PC: it waits until the PC is free.
+- With protection on, the PC restarts into maintenance, installs (up to 3 rounds if Windows asks for more restarts)
+  and turns protection back on with the updates in the new baseline.
+- It does not turn protection on while Windows waits for a restart. If Windows still wants one after 3 rounds, it
+  leaves protection off and says so.
+- If the PC goes off mid-way, it does not try forever: the third time it turns protection back on and marks the
+  command as failed.
+- Installing a program waits for a Windows update run, and the other way round.
+
+**Restart pending** marks a PC that needs a restart to finish its updates (**Restart pending · protected: will not
+apply** when protection would throw the update away). The figure **waiting for a restart** and the filter **Only those
+waiting for a restart** find them.
+
+### 17.5 Update agent
+
+**Maintenance > Update agent** installs the server's agent version on the selected PCs now. See also
+[section 23.3](#233-agent-updates).
+
+### 17.6 Install DeskGuardian
+
+Installs DeskGuardian as a service from the server's package, with each PC's own password, which NetGuardian keeps
+encrypted. Try it on one PC first. With the write filter on, switch to maintenance first.
+
+### 17.7 History
+
+**Maintenance > History** (or the PC's menu) shows, for a **Period** of days:
+
+- **On and off**: each start and shutdown, how long it was on, and sudden shutdowns;
+- **Wrong passwords**: each wrong password and the alerts for several in a row;
+- **Hardware health**: disks and battery;
+- **Agent warnings and errors**.
+
+### 17.8 IP address
+
+**Maintenance > IP address** sets **Static IP** (address, **Subnet mask**, **Gateway**, **Preferred DNS**, **Alternate
+DNS**) or **Automatic (DHCP)**. With several PCs, give the **First IP address**: they get consecutive addresses in the
+order of their names. **They will be** previews each one and warns about addresses other PCs use.
+
+Safety net: if a PC cannot reach the server with the new address within 90 seconds, it goes back to its previous
+settings by itself. With the write filter on, turn protection off first.
+
+### 17.9 Rename
+
+**Maintenance > Rename** changes the Windows name. For one PC give the **New name**; for several give a **Pattern** such
+as `LAB1-PC{n}`, with **Start at** and **Digits**. PCs are numbered by their current name. Up to 15 characters:
+unaccented letters, digits and hyphens. **Restart now to apply it** restarts them after 10 seconds; otherwise each
+takes its name at its next restart. With protection on, turn it off first.
+
+---
+
+## 18. PC settings, restrictions and timetable blocks
+
+**Settings** in the selection bar opens **Settings for {n} PCs**. If the PCs have different values, it shows **Mixed
+values**: whatever you change applies to all of them. **Save and apply** sends it; offline PCs apply it when they
+reconnect.
+
+### 18.1 When they restore
+
+See [section 9.3](#93-when-pcs-restore).
+
+### 18.2 Restrictions
+
+- **Block USB storage**
+- **Block sound**
+- **Block CD and DVD**
+- **Block internet access**: blocks websites in Chrome, Edge and Firefox, except the console. Other programs with their
+  own connection can still get out.
+- **Show the icon in the taskbar**: the agent's icon on the PCs.
+
+### 18.3 Blocks by timetable
+
+Rules by days and hours, in the school's time zone. Each rule has:
+
+- a **Rule name**, **Days**, **From** and **To**;
+- **Websites**: **Block these websites** or **Allow only these websites** (one per line; a site includes its
+  subdomains);
+- **Programs that are closed** (one per line, for example `steam.exe`): closed as soon as they start.
+
+**Add rule** adds another. Websites are blocked through the browsers' own policies in Chrome, Edge and Firefox
+(Firefox once reopened). Rules apply every 2 seconds, also when the PC cannot reach the server.
+
+---
+
+## 19. Monitoring: dashboard, details, health and history
+
+### 19.1 Dashboard
+
+**Dashboard** shows: **PCs** and **Online now**; **Protection** (protected, unprotected, not available); **Need
+attention** (**Low disk**, **Old baseline**, **Settings not applied**, **Failures in 24 h**, **Locked screens**);
+**System** (Windows versions) and **When they restore**. Alerts at the top show repeated wrong passwords and PCs with
+little free disk. **See all** and **View PCs** jump to the list with that filter.
+
+### 19.2 PC details
+
+The arrow on a row, or **PC details** in its menu, shows:
+
+- **Status**: connection, session, screen, what it is doing now, the highest CPU temperature recorded
+  (**Reset** starts it again from 0), antivirus state (Defender on, signatures age, last scan, threats in 30 days);
+- **Computer**: Windows name, make and model, processor, memory, system disk;
+- **System**: Windows edition and version, agent version, enrolled date, programs read;
+- **Network**: IP, subnet, MAC, link speed;
+- **Protection**: state, restore schedule, last restore, baseline, pending settings;
+- **DeskGuardian**: whether it is installed and running, and if passwordless access works.
+
+### 19.3 Health
+
+Every 6 hours each PC sends Windows' verdict on each disk, SSD wear, temperature and powered-on hours, SMART's
+failure prediction and the battery's capacity against its design. The **Health** column shows **Good**, **Check** or
+**Failing**; the filter **Disk or battery problems** finds them; each worsening is a Log event. **Health report** in a
+PC's menu exports the conditions CSV.
+
+### 19.4 Built-in filters
+
+The group picker's filters: **Online**, **Offline**, **Protected**, **Unprotected**, **Restore not available**, **Low disk
+space**, **Old baseline (30+ days)**, **Restore failed**, **Disk or battery problems**, **Windows 11**, **Windows 10**.
+
+---
+
+## 20. Exporting data
+
+**Export** in the selection bar downloads a CSV file for Excel or LibreOffice, one row per item, with the school's date
+and time. For time-based reports, choose the **Last days** (1 to 60).
+
+| Report | Contents |
+|---|---|
+| **Technical details** | Make, model and serial number of every component: computer, motherboard, BIOS, processor, each memory module, disks, graphics card, network, monitors and operating system |
+| **Conditions** | Health and wear of each disk, temperature and powered-on hours, SMART warning, battery, free space, protection, last restore, baseline and connection |
+| **Sign-ins** | Date, time and user of every sign-in (at the screen or by remote desktop), and attempts with a wrong password |
+| **Installed programs** | Date, time, name, version and maker of what was installed |
+| **System problems** | Windows errors and critical failures, programs that hung or crashed, and unexpected shutdowns, with the code to look them up |
+
+Open them nicely with **VisorGuardian** ([section 26.3](#263-visorguardian)). Exporting needs the **Export data**
+permission.
+
+---
+
+## 21. Activity and Log
+
+- **Activity**: the last 50 commands sent to PCs, who sent them, when, and their progress. Click one to see its results.
+- **Log**: everything that happens in the console and on the PCs. Filter by **Source** (**Admins**, **PCs**, **Server**,
+  **Tasks**), search, **Load more** and **Export CSV**.
+
+The Log records, among others: sign-ins and failed sign-ins, every command, settings changes, group and admin
+changes, PCs enrolled or cloned, PCs turned on and off, sudden shutdowns, blue screens, wrong Windows passwords,
+malware found, Defender turned off, hardware changes, high CPU temperature, low disk, failed restores, remote control
+and terminal sessions, backups and polls.
+
+---
+
+## 22. Admins and permissions
+
+**Admins** lists who can use the console, what they can do and in which groups.
+
+**Add admin**:
+
+- **Name**, **User name** (an email or a name without spaces), **Role or note** and an **Initial password** (at least
+  12 characters; **Generate** makes one). Give it to them in person.
+- **Profile**: **Teacher**, **Technician**, **Read only** or **Custom**, as a starting point for the permissions.
+- **Permissions**: tick each right (see the [appendix](#301-permissions)).
+- **PCs they can manage**: **All PCs and groups**, or **Only these groups (and their subgroups)**. With no groups chosen,
+  they see no PCs.
+
+Other actions: **Edit**, **New password** (signs them out everywhere), **Disable** / **Enable** and **Delete** (their
+actions stay in the Log).
+
+Rules: nobody can grant permissions or groups they do not have; nobody can change their own access; the owner's
+access cannot be changed.
+
+---
+
+## 23. Settings
+
+**Settings** (bottom of the left menu) has these sections. Most are for the owner.
+
+### 23.1 Appearance
+
+Shows the school's colours (**Pizarra**, **Tinta**, **Ladrillo**, **Grafito**, **Ciruela**, **Océano**) and the default
+**Light or dark**. They are changed with **ConfigGuardian** on the server's PC ([section 26.1](#261-configguardian)).
+Each person can switch light/dark for themselves with the button at the top right.
+
+### 23.2 Updates
+
+Shows the server's version. The server looks for a new version every 6 hours and checks it is signed by NetGuardian
+before using it.
+
+- With automatic updates (the default) it installs by itself at the hour set in `config.inf` (3:00 by default). The
+  service stops for a couple of minutes; data and settings are kept.
+- Otherwise it only downloads it: press **Install {version} now**.
+- **Check now** looks at once. **See the changes** shows the release notes.
+- **Go back to the previous version…** installs an older version kept on the server. The database is backed up first
+  and the data is kept. The version you leave will not install itself again (press **Install** to go back to it).
+
+### 23.3 Agent updates
+
+Each PC's agent is updated to the version the server carries.
+
+- **Update agents automatically** (on): a PC with an older agent updates itself when it connects, never while the
+  classroom view is open, at most once an hour, and not during a remote session or an install. Under the write filter
+  it waits for maintenance.
+- Off: agents update only when you ask.
+- **Update {n} PCs now** updates every online PC with an older agent at once. Each goes offline for a few seconds.
+
+### 23.4 https certificate
+
+Shows the names and addresses the certificate covers. To reach the console by a DNS name or a public IP, type them
+in **Addresses the console is reached by** (comma separated) and press **Make certificate**. The server restarts (about
+30 seconds). Then **Download certificate** and install it again on the computers you use the console from.
+
+### 23.5 Backups
+
+Every day the database and the server key are copied; the newest 14 are kept. **Back up now** makes one at once.
+Keep the backups on another disk or a network share (`CarpetaCopias` in `config.inf`). To bring one back, see
+[section 27.4](#274-restoring-a-backup).
+
+### 23.6 Telegram alerts
+
+See [section 24](#24-telegram-alerts).
+
+### 23.7 Diagnostic access
+
+Creates a read-only **Diagnostic code** so NetGuardian support can see this server's malfunctions in BugGuardian.
+Choose a **Name** and a **Duration**, then copy the code: it is shown only once. It expires by itself; **Revoke** ends it
+at once.
+
+### 23.8 Tokens
+
+**Tokens…** creates and shows the install tokens ([section 7.1](#71-create-a-group-and-a-token)).
+
+---
+
+## 24. Telegram alerts
+
+A message on your phone when a PC or the server has a problem. The server sends them itself, so it must reach
+`api.telegram.org`. Owner only.
+
+### 24.1 Set-up
+
+1. In Telegram, write to **@BotFather**, send `/newbot` and follow its steps. It gives you a token.
+2. Paste the **Bot token** and save it.
+3. Write anything to your bot (or add it to a group), press **Find chat** and **Choose** yours.
+4. Tick **Which alerts** you want and turn them **On**.
+5. **Send a test**.
+
+The section shows **Last sent**, how many alerts are waiting and the last error (they are retried).
+
+### 24.2 Message format
+
+Each alert has five lines:
+
+```
+Site: North High School
+Computer: LAB1-PC07
+Alert: 🟦 Blue screen
+Description: ...
+Date and time: 10/12/2026 09:41
+```
+
+The labels follow the server's language: in Spanish they are *Sucursal*, *Ordenador*, *Aviso*, *Descripción* and
+*Fecha y hora*. The time is the school's time zone.
+Related events are grouped: for example a power cut that switches off many PCs at once is one message.
+
+### 24.3 Available alerts
+
+| Alert | When |
+|---|---|
+| **Attempt at a Windows administrator's password** | Wrong passwords for a PC's administrator account |
+| **Blue screen** | A PC crashed (known when it starts again) |
+| **Power cut or sudden shutdown** | A PC went off without shutting Windows down (power cut, cable or button) |
+| **Dangerous malware (Microsoft Defender)** | Defender found malware |
+| **Defender off** | Real-time protection off for more than 3 minutes |
+| **Disk failing** | A disk is failing |
+| **Backup failed** | The server's daily backup failed |
+| **Low disk space** | A PC is running out of disk |
+| **Restore failed** | A restore did not finish |
+| **Hardware changed** | A part was added or removed (a missing part is reported only if still missing a minute later) |
+| **DeskGuardian could not be installed** | A DeskGuardian deployment failed |
+| **Server error** | The server had an error |
+| **High temperature** | A PC's processor reached 85 °C or more; at most 2 alerts a day per PC |
+
+The first seven and **High temperature** are on by default.
+
+Notes: PC names and administrator account names go through Telegram. The server cannot report that it is itself off.
+Blue screens and power cuts are known when the PC starts again, and may be lost under the write filter.
+
+---
+
+## 25. Network: UniFi and MikroTik
+
+Both tabs appear in the left menu only when the integration is set up in ConfigGuardian on the server's PC.
+
+### 25.1 UniFi
+
+Shows the access points and WiFis of the school's UniFi console (refreshed every 30 seconds): name, model, IP and
+state of each AP; bands, security and whether each WiFi is hidden.
+
+With **Manage UniFi** permission you can also:
+
+- **New WiFi**, **Edit** and delete WiFis: name, password (**Generate** makes one), bands, network, hidden, on/off;
+- choose **Which APs broadcast it**: **Every AP**, a list, or by UniFi tags;
+- **Share the WiFi**: the network name, password and a QR code to join, with **Print**.
+
+Every change is summarised and confirmed first, with warnings (for example "The password changes: connected devices
+will have to join again").
+
+Set-up (ConfigGuardian > Integrations > UniFi): the console's address, an API key from UniFi Network (with write
+access to make changes) and the site name. **Check** pins the console's certificate; the key is only ever sent to that
+certificate.
+
+### 25.2 MikroTik
+
+Shows and changes the school's MikroTik router: **Interfaces** (grouped by bridge, with their IPs), **DHCP** (servers,
+ranges, gateways, DNS, lease time and leases) and **Firewall** (**Filter** and **NAT** rules).
+
+Every change is **on trial for 2 minutes**: before applying it, a copy (`/export`) is saved on the router. If nobody
+presses **Keep change**, the router undoes it by itself, so a mistake that cuts off the console fixes itself.
+**Undo now** reverts at once. Only one change can be on trial at a time.
+
+The tab warns when a change touches the interface or IP the server reaches the router through.
+
+Set-up (ConfigGuardian > Integrations > MikroTik): the router's address, a user and password for `api-ssl`, and
+**Check** to pin its certificate. RouterOS 6.43 or later. **Open WebFig** opens the router's own web page.
+
+### 25.3 BootGuardian (optional)
+
+When the server is connected to a BootGuardian server, a dialog lets technicians capture a disk image from one PC and
+deploy images to others over the network. This integration is configured by the vendor and its window is in Spanish.
+
+---
+
+## 26. Companion programs
+
+### 26.1 ConfigGuardian
+
+On the server's PC (Start menu; asks for administrator rights). Tabs:
+
+- **Centro**: the school's name, welcome text and logo.
+- **Aspecto**: theme, light/dark, language, and each program's displayed name.
+- **Programas**: AnyGuardian programs on this PC.
+- **Integraciones**: UniFi and MikroTik, with **Check** to pin the device's certificate, and the "prepare the router"
+  help.
+
+On saving it offers to restart the **NetGuardian Server** service. The PCs get the new look when they reconnect. On
+managed PCs ConfigGuardian only shows the values and explains they are changed on the server.
+
+### 26.2 BugGuardian
+
+A read-only window for NetGuardian support: the server's malfunctions, PCs' problems and server logs. On the server's
+PC it offers this school the first time; you only paste a diagnostic code (**Settings > Diagnostic access**).
+
+### 26.3 VisorGuardian
+
+Opens, in a readable window, the diagnostic tool's report (`diagnostico-<PC>.json`) and the console's exported CSV files
+(counts, the PCs to look at first, filters, table or PC by PC). Drop the file on the window, choose it, or open it with
+`VisorGuardian.exe <file>`.
+
+### 26.4 Diagnostic tool
+
+*Diagnóstico de NetGuardian* is in the Start menu of every PC with the agent. For a PC that will not install, download
+it from **Add PCs**, take it on a USB drive and press **Generar informe**. It checks, from the network, the DNS, ports,
+https and certificate of each server address; on the server itself (as administrator) it also checks its files,
+`config.inf`, ports, firewall, scheduled task and backups, even when the server cannot start. It shows what it found
+and what to do, and saves a file for support. Windows may warn that it does not recognise the program: press **More
+info** and **Run anyway**.
+
+### 26.5 Desktop and Android apps
+
+- **NetGuardian desktop app** (`NetGuardianConsola.exe`): the console in its own window. It asks for the server address
+  the first time, and can launch DeskGuardian sessions.
+- **Android app**: opens only after the fingerprint, face or phone PIN (again after a minute away). It keeps a list of
+  schools and shows whether each answers. Adding a school accepts its certificate fingerprint once; a different
+  certificate later is refused.
+
+### 26.6 DeskGuardian
+
+An optional remote desktop tool. When the server carries the DeskGuardian package, **Install DeskGuardian** deploys it
+to PCs with a password per PC kept encrypted, and **Control with DeskGuardian** opens a session without asking for that
+password (passwordless access, DeskGuardian 0.1.4 or later). The server can repair PCs whose DeskGuardian differs from
+its package (`[DeskGuardian] Reparar` in `config.inf`). The PC details show its state, and warn about cloned PCs that
+share a DeskGuardian ID.
+
+---
+
+## 27. Server administration
+
+### 27.1 Folders
+
+| Path | Contents |
+|---|---|
+| `C:\Program Files\NetGuardian Server\` | The server program |
+| `C:\ProgramData\AnyGuardian\NetGuardian\Server\` | Data: database, `config.inf`, `secret.key`, certificate (`tls\`), uploads |
+| `...\Server\backups\` | Daily backups (unless `CarpetaCopias` says otherwise) |
+| `...\Server\logs\server-<date>.log` | Server log, kept 30 days |
+| `...\Server\updates\` | Downloaded versions and `install-<version>.log` |
+| `C:\ProgramData\AnyGuardian\anyguardian.inf` | The school's brand, shared by every AnyGuardian program |
+
+### 27.2 config.inf
+
+`C:\ProgramData\AnyGuardian\NetGuardian\Server\config.inf`. Only the PC's administrators can change it. Each key has a
+comment above it. The console shows these values but cannot change them. After changing something, restart the
+service:
+
+```bat
+sc stop "NetGuardian Server"
+sc start "NetGuardian Server"
+```
+
+| Section | Key | Meaning |
+|---|---|---|
+| Red | `Puerto` | http port (default 8080) |
+| Red | `PuertoHttps` | https port (default 8443) |
+| Red | `RedirigirHttps` | 1: http pages go to https; 0: no |
+| Aula | `CarpetaPCs` | Folder on the PCs for sending and collecting files |
+| Aula | `CarpetaRecogida` | Folder on the server for collected files (empty: zips only) |
+| Seguridad | `ClaveRecuperacion` | Key for "Forgot your password?" (empty: not offered) |
+| Avanzado | `CarpetaCopias` | Folder for the daily backups (empty: the data folder) |
+| Avanzado | `BaseDeDatos` | Your own Postgres (empty: the embedded database) |
+| Actualizaciones | `Automaticas` | 1: new versions install themselves; 0: the owner installs them |
+| Actualizaciones | `Hora` | Hour of the automatic install, 0-23 (default 3) |
+| Actualizaciones | `Origen` | Where updates come from (empty: NetGuardian's site; `no`: do not look) |
+| Actualizaciones | `PilotoAgentes` | Limit agent updates to one group (and its subgroups) |
+| DeskGuardian | `Reparar` | 1 (default): reinstall the server's DeskGuardian on PCs that report another build |
+
+A key with a wrong value falls back to its default and is noted in the server log. The server never fails to start
+because of it.
+
+Changing the http port needs no firewall change (the rule allows the server program). PCs already installed keep
+using the address they were installed with: reinstall the agent with the new address.
+
+### 27.3 anyguardian.inf
+
+Change it with ConfigGuardian rather than by hand.
+
+| Section | Key | Meaning |
+|---|---|---|
+| Marca | `Centro` | The organisation's name (max. 60) |
+| Marca | `Logo` | `brand\logo.png` (or .svg/.ico, at most 1 MB) inside the AnyGuardian folder |
+| Marca | `Tema` | Pizarra, Tinta, Ladrillo, Grafito, Ciruela or Océano |
+| Marca | `Modo` | auto, claro (light) or oscuro (dark) |
+| Marca | `Idioma` | es or en |
+| Marca | `Bienvenida` | Sign-in page text (max. 200) |
+| Apps | `NetGuardian`, `BugGuardian`, `VisorGuardian`, `DeskGuardian`, `ConfigGuardian` | Each program's displayed name (max. 40) |
+| Gestion | `Origen` | local (changed on this PC) or servidor (written by the agent) |
+
+### 27.4 Restoring a backup
+
+1. `sc stop "NetGuardian Server"`
+2. As administrator: `"C:\Program Files\NetGuardian Server\netguardian-server.exe" restore <backup folder>`
+3. `sc start "NetGuardian Server"`
+
+The current database is not deleted: it is kept next to it. With your own Postgres, use `pg_dump` instead.
+
+### 27.5 Moving or rebuilding the server
+
+Install the same or a newer version on the new PC, restore the latest backup (it includes `secret.key`), and keep the
+same address (name or IP) and http port so the agents find it. If the address changes, reinstall the agent on the PCs.
+
+### 27.6 Agent command line
+
+For testing on your own PC without changing anything:
+
+```bat
+netguardian-agent enroll --server http://server:8080 --token lk_... --data-dir C:\temp\agent
+netguardian-agent run --data-dir C:\temp\agent --dry-run --simulate-uwf
+```
+
+---
+
+## 28. Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| The browser warns about the certificate | Install the server certificate in "Trusted Root Certification Authorities" ([3.3](#33-https-and-the-certificate)) and use an address it covers ([23.4](#234-https-certificate)) |
+| A PC does not appear after installing | Check it reaches `http://server:8080`; run the diagnostic tool on it ([26.4](#264-diagnostic-tool)) |
+| Agent install stops with error 2502 or 2503 | Use the PowerShell command in the token dialog ([7.2](#72-install-the-agent)) |
+| A PC "jumps" between two entries | Same board id: merge or keep both from the notice ([7.4](#74-may-be-the-same-pc)) |
+| A command stays **Queued** | The PC is off or offline; see **Pending actions** ([11.2](#112-commands-to-pcs-that-are-off)) |
+| Rename, IP change or uninstall is refused | Protection (write filter) is on: turn it off first |
+| A program installed by hand disappeared | The PC restored: install it with **Save as the new baseline** or in maintenance and save a baseline |
+| **Restore not available** | The edition has no restore: use Education/Enterprise with UWF, or Pro/Home for user folders |
+| **Last restore: Failed** | See the reason in the PC's details and the Log; save a new baseline if the profiles changed a lot |
+| **Power on** does nothing | Enable Wake-on-LAN in the BIOS and the network card; the PC must have been on once with the agent |
+| **Show my screen** is greyed | Open the console over https |
+| Internet cut does not stop a program | Only browsers are cut; programs with their own connection can still go out |
+| No Telegram alerts | **Send a test**; check the server reaches `api.telegram.org` and the last error shown |
+| Agents stay on an old version | **Settings > Agent updates**; under the write filter they wait for maintenance |
+| The console says **Reconnecting…** | The server is restarting or unreachable; it reconnects by itself |
+| Something else | Create a diagnostic code for support ([23.7](#237-diagnostic-access)) |
+
+Server log: `C:\ProgramData\AnyGuardian\NetGuardian\Server\logs\server-<date>.log`. Agent errors show in each PC's
+**History > Agent warnings and errors**.
+
+---
+
+## 29. Security and privacy
+
+- **Signed commands**: every command is signed with the school's key; agents refuse anything else. Agent and server
+  updates are checked against signatures and hashes before they run.
+- **Encrypted connections**: the console uses https; agents move to an encrypted connection pinned to the server's key.
+- **Permissions and scope**: give each admin only the rights and groups they need. PC types hide staff PCs.
+- **Powerful rights**: **Run commands** (scripts and the administrator terminal) and **Remote control** give full control
+  of a PC. Grant them only to trusted technicians. There is no two-factor sign-in yet: these rights rely on the
+  permission, the school's signature and the Log.
+- **The Log** keeps who did what. The terminal's contents and votes in anonymous polls are never recorded.
+- **What leaves the school**: only Telegram alerts (PC and administrator account names), update checks, and what you
+  share with support through a diagnostic code.
+- **Backups** contain the database and the server key: keep them somewhere safe.
+- **Students** should use standard accounts; protection and restrictions do not stop a local administrator.
+
+---
+
+## 30. Appendix
+
+### 30.1 Permissions
+
+| Section | Permissions |
+|---|---|
+| View | **See PCs, activity and log** · **Export data** · **See teachers' PCs** |
+| Restore and protection | **Restore** · **Save baseline** · **Turn protection on and off** · **When they restore** |
+| Power | **Restart and shut down** · **Power on (Wake-on-LAN)** |
+| Classroom | **Lock screens** · **Send messages** (also polls and Show my screen) · **Remote control** (also View screen and the classroom view) |
+| PC settings | **Restrictions (USB, internet)** · **See and end running programs** · **Rename PCs** · **Change a PC's IP** · **Other PC settings** |
+| Deployment | **Windows Update and antivirus** · **Install software (MSI)** · **Send files** · **Run commands** (scripts, the administrator terminal, services, errors and warnings) |
+| Administration | **Manage groups** · **Scheduled tasks** · **Alerts** · **Manage admins and install PCs** |
+| UniFi | **See the UniFi network (access points and WiFis)** · **Manage UniFi** |
+| MikroTik | **Manage the MikroTik router** |
+
+### 30.2 Profiles
+
+| Profile | Permissions |
+|---|---|
+| **Teacher** | See PCs, Restore, Lock screens, Send messages |
+| **Technician** | Everything except Manage admins and Manage UniFi |
+| **Read only** | See PCs, activity and log |
+
+Change any tick and the profile shows **Custom**. Manage UniFi (WiFi passwords and changes) is never part of a profile:
+grant it one admin at a time.
+
+### 30.3 Script library
+
+| Category | Scripts |
+|---|---|
+| Network | Show the network settings · Test internet and DNS · Flush the DNS cache · Repair the network stack (needs a restart) |
+| Printing | Clear a stuck print queue · Show printers and jobs |
+| Windows Update | Show pending updates · Last installed updates · Repair Windows Update |
+| System and maintenance | Free disk space · Apply group policies · Sync the clock · Check Windows files (sfc) · Repair the Windows image (DISM) · Uptime and last restart · Programs that start with Windows |
+| Users | User profiles and their size · Who is signed in · Sign in automatically as Alumno |
+| Antivirus (Defender) | Defender quick scan · Update Defender signatures · Threats Defender found |
+
+### 30.4 Features that need a recent agent
+
+| Feature | Agent |
+|---|---|
+| Programs list, health | 0.1.25 |
+| Exports of sign-ins and problems | 0.1.51 |
+| Merging the same PC | 0.1.61 |
+| Telegram alerts from PCs, polls | 0.1.70 |
+| Windows Update, restart pending, last session | 0.1.71 |
+| Administrator terminal, high temperature alert, Connection column | 0.1.72 |
+
+Agents update themselves from the server ([section 23.3](#233-agent-updates)).
