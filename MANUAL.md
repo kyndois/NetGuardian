@@ -792,7 +792,11 @@ The arrow on a row, or **PC details** in its menu, shows:
 - **System**: Windows edition and version, agent version, enrolled date, programs read;
 - **Network**: IP, subnet, MAC, link speed;
 - **Protection**: state, restore schedule, last restore, baseline, pending settings;
-- **DeskGuardian**: whether it is installed and running, and if passwordless access works.
+- **DeskGuardian**: whether it is installed and running, and if passwordless access works;
+- **Devices with problems**: the devices whose driver has an error, with what the error means (as Device Manager
+  shows it), from the PC's last report;
+- **Interventions**: your own notes about the PC, with a date (today by default): a disk replaced, more RAM, a
+  reinstalled program. Anyone who can see the PC can add one; each admin deletes their own, the owner deletes any.
 
 ### 19.3 Health
 
@@ -937,19 +941,23 @@ The section shows **Last sent**, how many alerts are waiting and the last error 
 
 ### 24.2 Message format
 
-Each alert has five lines:
+Each alert reads well in the phone's notification preview: what happened first, in bold, then the PC.
 
 ```
-Site: North High School
-Computer: LAB1-PC07
-Alert: 🟦 Blue screen
-Description: ...
-Date and time: 10/12/2026 09:41
+🟦 Blue screen
+━━━━━━━━━━━━━━
+🖥 LAB1-PC07 · Lab 1
+📝 Code 0x0000009F (driver power state failure)
+🕒 10/12/2026 09:41
+🏫 North High School
 ```
 
-The labels follow the server's language: in Spanish they are *Sucursal*, *Ordenador*, *Aviso*, *Descripción* and
-*Fecha y hora*. The time is the school's time zone.
-Related events are grouped: for example a power cut that switches off many PCs at once is one message.
+The lines are the alert, the PC and its group, the description, the date and time (the school's time zone), and the
+site. The site is the name NetGuardian has in `anyguardian.inf` (`[Apps] NetGuardian=`; without that file, the name
+in `config.inf`), the same one the console shows in its header. The texts follow the server's language.
+Related events are grouped: a power cut that switches off many PCs at once, or a maintenance alert for many PCs, is
+one message. Its title says how many PCs (`· 12 PCs`), a 🏫 line counts them by group (`Lab 1: 8 · Lab 2: 4`), and the
+🖥 line names them when there are 10 or fewer.
 
 ### 24.3 Available alerts
 
@@ -968,8 +976,16 @@ Related events are grouped: for example a power cut that switches off many PCs a
 | **DeskGuardian could not be installed** | A DeskGuardian deployment failed |
 | **Server error** | The server had an error |
 | **High temperature** | A PC's processor reached 85 °C or more; at most 2 alerts a day per PC |
+| **Antivirus out of date** | A PC's Defender signatures are more than 7 days old |
+| **Restart pending** | A PC has been waiting more than 3 days to restart (after Windows updates) |
+| **Not connected** | A PC has not connected for more than 7 days |
 
-The first seven and **High temperature** are on by default.
+The first seven, **High temperature**, **Antivirus out of date** and **Restart pending** are on by default.
+**Not connected** is off by default: in the holidays it would fire for almost every PC.
+
+The last three are checked once an hour. Each is sent once per PC, and again only after it was solved and came back;
+when several PCs are found at once they come in one message. Turning one of them on later also tells you about PCs
+that were already in that state.
 
 Notes: PC names and administrator account names go through Telegram. The server cannot report that it is itself off.
 Blue screens and power cuts are known when the PC starts again, and may be lost under the write filter.
@@ -1234,9 +1250,13 @@ grant it one admin at a time.
 | Network | Show the network settings · Test internet and DNS · Flush the DNS cache · Repair the network stack (needs a restart) |
 | Printing | Clear a stuck print queue · Show printers and jobs |
 | Windows Update | Show pending updates · Last installed updates · Repair Windows Update |
-| System and maintenance | Free disk space · Apply group policies · Sync the clock · Check Windows files (sfc) · Repair the Windows image (DISM) · Uptime and last restart · Programs that start with Windows |
-| Users | User profiles and their size · Who is signed in · Sign in automatically as Alumno |
+| System and maintenance | Free disk space · Check the disk · Apply group policies · Sync the clock · Check Windows files (sfc) · Repair the Windows image (DISM) · Uptime and last restart · Programs that start with Windows |
+| Users | User profiles and their size · Delete profiles unused for 90 days · Who is signed in · Sign in automatically as Alumno |
 | Antivirus (Defender) | Defender quick scan · Update Defender signatures · Threats Defender found |
+
+**Delete profiles unused for 90 days** never deletes Administrator or Alumno profiles, nor one signed in. Do not use it
+on PCs with protection installed, not even in maintenance: every restart puts profiles back to the baseline, so they
+all look unused. **Check the disk** leaves the repair for the next restart; with protection on, run it in maintenance.
 
 ### 30.4 Features that need a recent agent
 
@@ -1248,5 +1268,6 @@ grant it one admin at a time.
 | Telegram alerts from PCs, polls | 0.1.70 |
 | Windows Update, restart pending, last session | 0.1.71 |
 | Administrator terminal, high temperature alert, Connection column | 0.1.72 |
+| Restart pending alert (counts from the server's 0.1.74 on) | 0.1.71 |
 
 Agents update themselves from the server ([section 23.3](#233-agent-updates)).

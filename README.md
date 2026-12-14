@@ -37,8 +37,9 @@ console in a browser. Free, with no subscriptions, licences or paid tiers.
 **Know what is going on**
 - Dashboard, hardware health (disks, SSD wear, battery, CPU temperature), Wi-Fi or cable link speed.
 - History of starts, shutdowns, wrong passwords and blue screens; CSV exports for inventories and reports.
-- Telegram alerts: blue screens, power cuts, malware, Defender off, failing disks, hardware changes, high
-  temperature, wrong administrator passwords and more.
+- Telegram alerts: blue screens, power cuts, malware, Defender off or out of date, failing disks, hardware changes,
+  high temperature, restarts pending for days, wrong administrator passwords and more.
+- An intervention log per PC, and the devices whose driver has a problem.
 - A full log of what every admin did.
 
 **Built for schools**
