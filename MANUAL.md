@@ -1,6 +1,6 @@
 # NetGuardian User Manual
 
-Version 0.1.72 · December 2026
+Version 0.1.75 · December 2026
 
 NetGuardian is a free, self-hosted console to manage, protect and reset the shared Windows PCs of school labs,
 libraries and offices. One server runs in the school; each PC runs a small agent; staff use the console in a web
@@ -194,6 +194,9 @@ server-wide settings (updates, backups, alerts, certificate). This screen appear
 Open the console address and enter your **User name** and **Password**. After several wrong tries the sign-in page
 asks you to wait a minute.
 
+**Remember me for 30 days** keeps this browser signed in for 30 days instead of 12 hours. The password itself is never
+stored. Leave it off on shared PCs.
+
 **Forgot your password?** works only if the server has a recovery key (`ClaveRecuperacion` in `config.inf`). Type your
 user name, the **Secret key** and a **New password**. After 15 minutes of failed tries it asks you to wait. Otherwise,
 the owner sets a new password in **Admins** ([section 22](#22-admins-and-permissions)).
@@ -232,7 +235,8 @@ The **toolbar** has:
 - the **group picker**: **All PCs** or one of your groups ([section 8](#8-groups-and-pc-types));
 - **{shown} of {total}**;
 - **Show offline** (off by default), **Only protected** and **Only those waiting for a restart**;
-- **List** / **Classroom**: a table, or a grid of live screen thumbnails ([section 14.3](#143-the-classroom-view)).
+- **List** / **Cards** / **Classroom**: a table (the default), one card per PC with the main facts and **More info**
+  for the rest, or a grid of live screen thumbnails ([section 14.3](#143-the-classroom-view)).
 
 ### 6.3 The list
 
@@ -255,8 +259,9 @@ health) and the sections **System**, **Protection**, **Computer**, **Network**, 
 
 ### 6.4 Selecting PCs
 
-Tick the box of each PC, or the header box for all those shown. Shift+click ticks a range. The **selection bar**
-appears along the bottom with the actions you may use ([section 10](#10-working-with-selected-pcs)).
+Tick the box of each PC, or the header box for all those shown. Shift+click ticks a range. The **selection bar** is
+always along the bottom: grey while nothing is selected, and with each button in its colour once PCs are ticked
+([section 10](#10-working-with-selected-pcs)).
 
 **Right-click** a PC (or the **…** button on a thumbnail) for its own menu: **View screen**, **Remote control**,
 **PC details**, **History**, **Pending actions**, **Health report**, **Move to group**, **PC type**,
@@ -424,21 +429,21 @@ connects).
 
 ## 10. Working with selected PCs
 
-Select PCs, then use the selection bar along the bottom. On narrow screens, groups that do not fit go into **More**.
-You see only the actions your permissions allow. When one online PC is selected, **View screen** is the main button.
+Select PCs, then use the selection bar along the bottom. Each button opens its menu, lit in the button's colour. On
+narrow screens, groups that do not fit go into **More**. You see only the actions your permissions allow. The number of
+PCs selected and their names show at the right of the buttons.
 
 | Group | Actions |
 |---|---|
 | **Power** | **Restart**, **Shut down**, **Power on**, **Sign out**, **Sign in…** |
 | **Classroom** | **Message**, **Lock** / **Unlock**, **Show my screen**, **Cut internet…** / **Give internet back**, **Open web page**, **Poll**, **Past polls**, **Monitor the class** |
-| **Protection** | **Restore**, **New baseline**, **Turn protection on**, **Turn protection off** |
-| **Remote** | **Remote control**, **View screen**, **Terminal (administrator)…**, **Running programs…**, **Services**, **Errors and warnings** |
+| **Remote** | **Remote control**, **Running programs…**, **Terminal (administrator)…**, **Services**, **Errors and warnings**, **History**, **Install DeskGuardian** |
 | **Files** | **Send files**, **Collect files**, **Settings** (file folders) |
-| **Maintenance** | Scripts: **Scripts and library…**; Clean-up and antivirus: **Free disk space**, **Defender: quick scan**, **Defender: update signatures**, **Install Windows updates**; Programs: **Install software**, **Programs**, **Install DeskGuardian**, **Update agent**; This PC: **History**, **Rename**, **IP address** |
-| **Settings** | Restore schedule, restrictions, taskbar icon, timetable blocks |
-| **Group** | Add to or remove from a group |
+| **Maintenance** | Scripts: **Scripts and library…**; Clean-up and antivirus: **Free disk space**, **Defender: quick scan**, **Defender: update signatures**; Programs: **Programs**, **Install software**, **Install Windows updates**, **Update agent** |
+| **Protection** | **Restore**, **New baseline**, **Turn protection on**, **Turn protection off**, and **Settings** (restore schedule, restrictions, taskbar icon, timetable blocks) |
+| **Group** | Add to a group, or remove from the current one |
 | **PC type** | Teacher, Administration, Classroom, Office or none |
-| **Export** | CSV reports ([section 20](#20-exporting-data)) |
+| **More** | CSV reports ([section 20](#20-exporting-data)); This PC: **Rename**, **IP address** |
 
 **Clear selection** empties the selection.
 
@@ -710,12 +715,12 @@ waiting for a restart** find them.
 
 ### 17.6 Install DeskGuardian
 
-Installs DeskGuardian as a service from the server's package, with each PC's own password, which NetGuardian keeps
+**Remote > Install DeskGuardian** installs DeskGuardian as a service from the server's package, with each PC's own password, which NetGuardian keeps
 encrypted. Try it on one PC first. With the write filter on, switch to maintenance first.
 
 ### 17.7 History
 
-**Maintenance > History** (or the PC's menu) shows, for a **Period** of days:
+**Remote > History** (or the PC's menu) shows, for a **Period** of days:
 
 - **On and off**: each start and shutdown, how long it was on, and sudden shutdowns;
 - **Wrong passwords**: each wrong password and the alerts for several in a row;
@@ -724,7 +729,7 @@ encrypted. Try it on one PC first. With the write filter on, switch to maintenan
 
 ### 17.8 IP address
 
-**Maintenance > IP address** sets **Static IP** (address, **Subnet mask**, **Gateway**, **Preferred DNS**, **Alternate
+**More > IP address** sets **Static IP** (address, **Subnet mask**, **Gateway**, **Preferred DNS**, **Alternate
 DNS**) or **Automatic (DHCP)**. With several PCs, give the **First IP address**: they get consecutive addresses in the
 order of their names. **They will be** previews each one and warns about addresses other PCs use.
 
@@ -733,7 +738,7 @@ settings by itself. With the write filter on, turn protection off first.
 
 ### 17.9 Rename
 
-**Maintenance > Rename** changes the Windows name. For one PC give the **New name**; for several give a **Pattern** such
+**More > Rename** changes the Windows name. For one PC give the **New name**; for several give a **Pattern** such
 as `LAB1-PC{n}`, with **Start at** and **Digits**. PCs are numbered by their current name. Up to 15 characters:
 unaccented letters, digits and hyphens. **Restart now to apply it** restarts them after 10 seconds; otherwise each
 takes its name at its next restart. With protection on, turn it off first.
@@ -845,7 +850,8 @@ and terminal sessions, backups and polls.
 
 ## 22. Admins and permissions
 
-**Admins** lists who can use the console, what they can do and in which groups.
+**Admins** shows one card per person who can use the console: their name and user name, which PCs they reach, their
+permissions and when they last signed in. The cards share out the page's width.
 
 **Add admin**:
 
@@ -856,8 +862,8 @@ and terminal sessions, backups and polls.
 - **PCs they can manage**: **All PCs and groups**, or **Only these groups (and their subgroups)**. With no groups chosen,
   they see no PCs.
 
-Other actions: **Edit**, **New password** (signs them out everywhere), **Disable** / **Enable** and **Delete** (their
-actions stay in the Log).
+Each card has its actions in sight: **Edit**, **New password** (signs them out everywhere), **Disable** / **Enable**
+and the bin to **Delete** (their actions stay in the Log). Your own card and the owner's have none.
 
 Rules: nobody can grant permissions or groups they do not have; nobody can change their own access; the owner's
 access cannot be changed.
@@ -866,7 +872,9 @@ access cannot be changed.
 
 ## 23. Settings
 
-**Settings** (bottom of the left menu) has these sections. Most are for the owner.
+**Settings** (bottom of the left menu) shows one section at a time: the list on the left, grouped as **General**,
+**Server**, **PCs** and **Alerts and support**, and the chosen section on the right. The console remembers the last one
+you opened. Most sections are for the owner.
 
 ### 23.1 Appearance
 
@@ -1247,16 +1255,21 @@ grant it one admin at a time.
 
 | Category | Scripts |
 |---|---|
-| Network | Show the network settings · Test internet and DNS · Flush the DNS cache · Repair the network stack (needs a restart) |
+| Network | Show the network settings · Test internet and DNS · Flush the DNS cache · Repair the network stack (needs a restart) · Prepare Windows for Wake-on-LAN |
 | Printing | Clear a stuck print queue · Show printers and jobs |
 | Windows Update | Show pending updates · Last installed updates · Repair Windows Update |
-| System and maintenance | Free disk space · Check the disk · Apply group policies · Sync the clock · Check Windows files (sfc) · Repair the Windows image (DISM) · Uptime and last restart · Programs that start with Windows |
+| System and maintenance | Free disk space · Check the disk · Restart into the BIOS/UEFI · Restart once in safe mode · Apply group policies · Sync the clock · Check Windows files (sfc) · Repair the Windows image (DISM) · Uptime and last restart · Programs that start with Windows |
 | Users | User profiles and their size · Delete profiles unused for 90 days · Who is signed in · Sign in automatically as Alumno |
 | Antivirus (Defender) | Defender quick scan · Update Defender signatures · Threats Defender found |
 
 **Delete profiles unused for 90 days** never deletes Administrator or Alumno profiles, nor one signed in. Do not use it
 on PCs with protection installed, not even in maintenance: every restart puts profiles back to the baseline, so they
 all look unused. **Check the disk** leaves the repair for the next restart; with protection on, run it in maintenance.
+
+**Prepare Windows for Wake-on-LAN** turns on wake by magic packet on the wired network cards and turns off Fast
+Startup; Wake-on-LAN must also be on in each PC's BIOS/UEFI. **Restart into the BIOS/UEFI** works only on UEFI PCs and
+restarts after 30 seconds. **Restart once in safe mode** starts Windows once in safe mode with networking, with the
+agent running so the PC stays in the console; the next restart goes back to normal Windows.
 
 ### 30.4 Features that need a recent agent
 
