@@ -437,7 +437,7 @@ PCs selected and their names show at the right of the buttons.
 |---|---|
 | **Power** | **Restart**, **Shut down**, **Power on**, **Sign out**, **Sign in…** |
 | **Classroom** | **Message**, **Lock** / **Unlock**, **Show my screen**, **Cut internet…** / **Give internet back**, **Open web page**, **Poll**, **Past polls**, **Monitor the class** |
-| **Remote** | **Remote control**, **Running programs…**, **Terminal (administrator)…**, **Services**, **Errors and warnings**, **History**, **Install DeskGuardian** |
+| **Remote** | **Remote control**, **Running programs…**, **Terminal (administrator)…**, **Services**, **Errors and warnings**, **Disk space…**, **History**, **Install DeskGuardian** |
 | **Files** | **Send files**, **Collect files**, **Settings** (file folders) |
 | **Maintenance** | Scripts: **Scripts and library…**; Clean-up and antivirus: **Free disk space**, **Defender: quick scan**, **Defender: update signatures**; Programs: **Programs**, **Install software**, **Install Windows updates**, **Update agent** |
 | **Protection** | **Restore**, **New baseline**, **Turn protection on**, **Turn protection off**, and **Settings** (restore schedule, restrictions, taskbar icon, timetable blocks) |
@@ -609,6 +609,31 @@ All three need one online PC:
   script recorded in Activity.
 - **Errors and warnings**: Windows' System and Application logs from the last 48 hours, newest first. Filter by level
   or search by source, text or code.
+
+### 14.6 Disk space
+
+**Remote → Disk space…** on one online PC (needs the *Run commands* right) shows what fills its fixed drives:
+
+1. Each drive shows used and free space; **Protected** if restore at restart is on. Pick one and press **Analyse**.
+   The agent reads the whole drive in the background, at low priority; a large disk takes one to three minutes.
+2. Browse folder by folder with the path at the top. Folders come first, largest first, with their total size (what
+   is inside them, all levels) and how many files; then that folder's files one by one with size and date. A folder
+   shows at most 1,000 folders and 2,000 files, the largest. Links (such as *C:\Users\All Users*) are not opened.
+3. **Analyse again** reads the drive anew. The analysis lives in the agent's memory for an hour: after that, or after a
+   restart of the PC or the agent, analyse again.
+
+**Deleting.** Tick files or folders and press **Delete**. Deleting is permanent: nothing goes to the Recycle Bin.
+
+- A **lock** marks what Windows or NetGuardian needs to work (Windows, boot files, page and hibernation files, the
+  drive root, NetGuardian's own folders, and folders that contain them). It cannot be selected, and the agent refuses
+  it even if asked, also when it is reached through a link.
+- **System** marks programs, *ProgramData*, profiles and their *AppData*, *Default* and *Public*, cloud-synced
+  folders (OneDrive) and files Windows marks as system. They can be deleted after typing **BORRAR**; synced files are
+  deleted from the cloud too.
+- On a protected PC the confirmation warns that what is deleted comes back at restart. To free space for good, delete
+  in maintenance (protection off).
+- The result lists anything that could not be deleted (in use, no permission, already gone). Each delete is recorded
+  in Activity with the paths and bytes freed; looking at a disk is recorded in the Log.
 
 ---
 
