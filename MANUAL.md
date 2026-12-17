@@ -240,13 +240,16 @@ The **toolbar** has:
 
 ### 6.3 The list
 
-By default the list shows **Status**, **Name**, **Session**, **Last seen** and **Agent version**. **Session** shows who
-is signed in now, or the last user and when.
+By default the list shows the status light, **Name**, **Session**, **Last seen** and **V.Agent** (agent version). The
+light is green when the PC is on, grey when off, yellow while it is busy (restarting, installing Windows updates,
+waiting for a restart) and red when it needs attention (Windows Update failed, a failing disk); hold the pointer on it
+for the reason. **Session** shows who is signed in now, or the last user and when.
 
 **Columns** (the icon at the right of the header row) adds or removes columns: **IP**, **System**, **Windows version**,
 **Protection**, **Restores**, **Last restore**, **Last baseline**, **Free disk**, **Total disk**, **Memory**, **Model**,
-**Health**, **Connection** and others. **Default columns** brings back the five above. Your choice is kept in this
-browser.
+**Health**, **Connection** and others; **System** shows Windows and its version in one column (for example
+**Win 11 Education - 24H2**). **Default columns** brings back the ones above. Drag the edge of a column header to
+change its width; double-click the edge to fit the content. Columns and widths are kept in this browser.
 
 **Connection** shows **WiFi** when the PC reaches the server over Wi-Fi, or the cable's speed (for example
 **100 Mbps** or **1000 Mbps**).
@@ -254,14 +257,14 @@ browser.
 Click a column header to sort by it. An **Old** badge next to the agent version means the server carries a newer
 agent.
 
-The arrow at the end of each row opens the PC's details: four figures (protection, Windows Update, free disk,
-health) and the sections **System**, **Protection**, **Computer**, **Network**, **Status** and **DeskGuardian**.
+The arrow at the end of each row opens the PC's details ([section 19.2](#192-pc-details)).
 
 ### 6.4 Selecting PCs
 
 Tick the box of each PC, or the header box for all those shown. Shift+click ticks a range. The **selection bar** is
 always along the bottom: grey while nothing is selected, and with each button in its colour once PCs are ticked
-([section 10](#10-working-with-selected-pcs)).
+([section 10](#10-working-with-selected-pcs)). On a phone the bar shows only the buttons: swipe it sideways to reach
+the rest.
 
 **Right-click** a PC (or the **…** button on a thumbnail) for its own menu: **View screen**, **Remote control**,
 **PC details**, **History**, **Pending actions**, **Health report**, **Move to group**, **PC type**,
@@ -807,17 +810,27 @@ Rules by days and hours, in the school's time zone. Each rule has:
 
 ### 19.1 Dashboard
 
-**Dashboard** shows: **PCs** and **Online now**; **Protection** (protected, unprotected, not available); **Need
-attention** (**Low disk**, **Old baseline**, **Settings not applied**, **Failures in 24 h**, **Locked screens**);
-**System** (Windows versions) and **When they restore**. Alerts at the top show repeated wrong passwords and PCs with
-little free disk. **See all** and **View PCs** jump to the list with that filter.
+**Dashboard** puts what needs you first:
+
+- four figures: **Online** (of all PCs), **In use** (someone signed in, and how many are busy), **Protected** and
+  **With problems** (PCs with at least one problem below). Online and Protected open the list with that filter;
+- **Needs attention**: one line per kind of problem (failing disk, health warning, failed restore, failed Windows
+  update, unprotected, restart pending, settings not applied, low disk), with how many PCs, what to do, and the PCs'
+  names (greyed when off). **View** opens the list with that filter;
+- **Last 24 hours**: failed commands, then serious events (blue screens, malware, sudden shutdowns, high CPU
+  temperature, failed restores, hardware changes, wrong administrator passwords and others).
+
+Alerts at the top show repeated wrong passwords and PCs with little free disk.
 
 ### 19.2 PC details
 
-The arrow on a row, or **PC details** in its menu, shows:
+The arrow on a row, or **PC details** in its menu, shows a header with the PC (name, make and model, Windows, IP, who
+is signed in and whether it is online), four figures (protection, Windows Update, free disk, health) and these
+sections, each line with its own icon:
 
-- **Status**: connection, session, screen, what it is doing now, the highest CPU temperature recorded
-  (**Reset** starts it again from 0), antivirus state (Defender on, signatures age, last scan, threats in 30 days);
+- **Status**: connection, session, screen, what it is doing now;
+- **Computer** also has the highest CPU temperature recorded (**Reset** starts it again from 0); **System** has the
+  antivirus state (Defender on, signatures age, last scan, threats in 30 days);
 - **Computer**: Windows name, make and model, processor, memory, system disk;
 - **System**: Windows edition and version, agent version, enrolled date, programs read;
 - **Network**: IP, subnet, MAC, link speed;
@@ -862,9 +875,14 @@ permission.
 
 ## 21. Activity and Log
 
-- **Activity**: the last 50 commands sent to PCs, who sent them, when, and their progress. Click one to see its results.
-- **Log**: everything that happens in the console and on the PCs. Filter by **Source** (**Admins**, **PCs**, **Server**,
-  **Tasks**), search, **Load more** and **Export CSV**.
+- **Activity**: the last 200 commands sent to PCs, grouped by day, each with its icon, who sent it (**Automatic** when
+  no one did), to which PC or how many, when, and how it went (done, failed, waiting, expired). The same command sent
+  several times in a row shows once with **×N**. Filter by kind (**Power**, **Classroom**, **Protection**,
+  **Maintenance**, **Files**, **Remote**), **Only with failures** and, with several admins, by admin. Figures at the
+  top: today, running, with failures. Click one to see its results.
+- **Log**: everything that happens in the console and on the PCs, grouped by day. Filter by **Source** (**Admins**,
+  **PCs**, **Server**, **Tasks**), **Only important** (the serious events, marked in red or amber), search, **Load
+  more** and **Export CSV**. The same event repeated in a row shows once with **N times**; click it to see each one.
 
 The Log records, among others: sign-ins and failed sign-ins, every command, settings changes, group and admin
 changes, PCs enrolled or cloned, PCs turned on and off, sudden shutdowns, blue screens, wrong Windows passwords,
