@@ -820,12 +820,15 @@ repair from the console.
 
 1. Left menu **Network boot** > **Settings**.
 2. Tick **Turn on network boot**. When off, the server opens no boot port at all.
-3. Press **Prepare network boot**. It builds the image on the server PC itself and takes several minutes; the steps
+3. **Image folder** (optional): where the image is made and served from, a folder on a local disk of the server
+   that is new, empty or holds an earlier image. Empty: the server's data folder.
+4. Press **Prepare network boot**. It builds the image on the server PC itself, as an administrator, through the
+   Windows task *NetGuardian\ArranqueRed* that the installer creates; it takes several minutes and the steps
    show as it goes. It is prepared again by itself after NetGuardian updates or its certificate changes. If it says
    the kit is missing, install "Windows ADK" and "Windows PE add-on for the ADK" on the server PC and press it again.
-4. **Secure Boot loader**: **Microsoft 2011** suits almost every PC. **Microsoft 2023** is for PCs that already
+5. **Secure Boot loader**: **Microsoft 2011** suits almost every PC. **Microsoft 2023** is for PCs that already
    trust only the new Microsoft certificates.
-5. **Server address for the PCs** (only shown when the server PC has several network adapters, such as
+6. **Server address for the PCs** (only shown when the server PC has several network adapters, such as
    Hyper-V or a VPN): pick the address on the PCs' network. Changing it prepares the image again.
 
 **Boot a PC from the network**
