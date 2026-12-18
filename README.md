@@ -32,6 +32,8 @@ console in a browser. Free, with no subscriptions, licences or paid tiers.
 - Windows Update from the console, with protection handled for you.
 - PowerShell script library, an administrator terminal, running programs, services and event logs.
 - Rename PCs, set IP addresses, Wake-on-LAN, restart and shut down with a countdown.
+- Network boot into a rescue system for PCs that do not start: diagnosis of disks, boot and Windows, and repairs
+  from the console (boot files, MBR to GPT, chkdsk, sfc, half-installed updates).
 - Block USB storage, sound, CD/DVD and internet, and block websites or programs by timetable.
 
 **Know what is going on**

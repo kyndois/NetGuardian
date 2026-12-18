@@ -638,6 +638,34 @@ All three need one online PC:
 - The result lists anything that could not be deleted (in use, no permission, already gone). Each delete is recorded
   in Activity with the paths and bytes freed; looking at a disk is recorded in the Log.
 
+**Partitions.** The **Partitions** tab shows the disk Windows runs from: a bar with every partition, then each one with
+its size, space used, number of files and the programs installed on it. Use it to make C: bigger in one of two ways:
+
+- **Free space after C:.** If there is unallocated space right after C:, type how many GB C: gains (at least 1) and
+  press **Grow C:**. Nothing is deleted.
+- **Delete the partitions after C:.** Tick a partition after C: (for example *D: Data*); every partition between C:
+  and it is ticked too, because C: can only grow into the space right after it. Type how many GB C: gains. Tick
+  **Make a partition with the rest** to create a new one (at least 1 GB) with the letter and name you choose; the
+  letter of the deleted one is offered first. The confirmation lists what is deleted, with its files and programs:
+  type the PC's name to go on. **Deleting cannot be undone**: everything on those partitions is lost, and programs
+  installed there stop working.
+
+The Windows recovery partition can be deleted too: the agent first moves Windows recovery into C: and turns it on
+again at the end, so it keeps working (C: needs about 1.5 GB free for it). Growing takes a few minutes; do not turn
+the PC off. The result lists each step with ✓ or ✗; a failed step stops the rest.
+
+What cannot be changed, and why, is shown on the partition or at the top:
+
+- the whole disk: a dynamic disk, BitLocker on, restore at restart on (do it in maintenance), a freezer such as Deep
+  Freeze running, or someone signed in;
+- a partition: it comes before C:, Windows needs it (boot, reserved), it is the maker's recovery, it is an extended or
+  logical partition, or it holds the page file, a service's program, user profiles or folders, a shared folder,
+  shadow copies or NetGuardian's folders, or it is mounted in a folder (what it holds cannot be seen).
+
+Before acting the agent reads the disk again: if anything changed since you looked, it refuses and nothing is touched.
+Growing C: needs the *Run commands* right and is recorded in Activity. A PC with an older agent shows *update its
+agent*.
+
 ---
 
 ## 15. Files
@@ -770,6 +798,98 @@ settings by itself. With the write filter on, turn protection off first.
 as `LAB1-PC{n}`, with **Start at** and **Digits**. PCs are numbered by their current name. Up to 15 characters:
 unaccented letters, digits and hyphens. **Restart now to apply it** restarts them after 10 seconds; otherwise each
 takes its name at its next restart. With protection on, turn it off first.
+
+### 17.10 Network boot
+
+**Network boot** starts a PC from the network into **NetGuardian Rescate**, a small Windows (WinPE) that only talks
+to your server. Use it when a PC does not start Windows, or to look at a PC's disks and boot files without starting
+its Windows. Rescate identifies the PC, makes a diagnosis and waits. It changes nothing on the disk until you run a
+repair from the console.
+
+**What it needs**
+
+- The PCs and the server on the **same network** (no DHCP relay between them).
+- **UEFI** PCs with **network boot (PXE, IPv4)** turned on in the firmware. Secure Boot can stay on.
+- **HTTPS** on the server (PCs trust only its certificate).
+- On the server PC, Microsoft's free **Windows ADK** and **Windows PE add-on for the ADK**, to prepare the image.
+- No other network boot server answering the same PCs (BootGuardian, WDS). If there is one, the console warns you.
+- BitLocker-encrypted volumes are reported as locked and are not read or repaired.
+- Admins need the **Network boot** right.
+
+**Turn it on and prepare it** (owner)
+
+1. Left menu **Network boot** > **Settings**.
+2. Tick **Turn on network boot**. When off, the server opens no boot port at all.
+3. Press **Prepare network boot**. It builds the image on the server PC itself and takes several minutes; the steps
+   show as it goes. It is prepared again by itself after NetGuardian updates or its certificate changes. If it says
+   the kit is missing, install "Windows ADK" and "Windows PE add-on for the ADK" on the server PC and press it again.
+4. **Secure Boot loader**: **Microsoft 2011** suits almost every PC. **Microsoft 2023** is for PCs that already
+   trust only the new Microsoft certificates.
+5. **Server address for the PCs** (only shown when the server PC has several network adapters, such as
+   Hyper-V or a VPN): pick the address on the PCs' network. Changing it prepares the image again.
+
+**Boot a PC from the network**
+
+- **From the console** (a PC with the agent): select it, then **Power > Boot from the network**. The PC restarts and
+  boots from the network once; the next start is its disk again. With one PC selected, **Once booted** can schedule
+  a repair (see below).
+- **By hand** (a PC that does not start): press the firmware's boot menu key (often **F12**) and choose the IPv4
+  network entry.
+
+**Network boot > PCs** lists the PCs in Rescate. A PC NetGuardian knows shows its name; the PC also shows the
+**Network-booted** badge in the PC list. An unknown PC shows **Unidentified · code 4K7Q**: the same code is on its
+screen. Open it and use **Link to a PC** to say which PC it is; next time it is recognised by itself. On a phone the
+list and the PC open one after the other; **Back** returns to the list.
+
+**The diagnosis** opens with the warnings (the serious ones first), then disks (health, temperature, wear, MBR or
+GPT), volumes and free space, the boot chain (EFI partition, boot configuration, winload), the installed Windows
+(version, installed and half-installed updates, blue screen dumps) and the latest critical events. **Diagnose again**
+asks the PC for a new one. **Back to disk** restarts the PC from its disk. On the PC itself, the **D** key does the
+same.
+
+**Repairs**
+
+- **Recommended**: what to do about each warning, with a **Run** button. When no repair can help (a failing disk,
+  a BitLocker-locked volume, no Windows), it says what to do instead.
+- **Repairs**: every repair on its own, to run whichever you choose:
+
+  | Group | Repair | What it does |
+  |---|---|---|
+  | Boot | Rebuild boot | Recreates Windows' boot files on the EFI partition (bcdboot). |
+  | Boot | Convert the disk to GPT | For a Windows installed in BIOS mode (MBR disk) on a PC that boots UEFI, such as an image cloned from an older PC. Converts the disk without erasing data and creates the EFI partition (mbr2gpt). It checks first that it can; Windows 10 1703 or later. |
+  | Boot | Create the EFI partition | For a GPT disk with no EFI partition. Shrinks the Windows volume by 300 MB, creates the EFI partition there and puts the boot files on it. Needs 1 GB free. |
+  | Disk | Check the volume | Finds and fixes file system errors on the volume you pick (chkdsk /f). |
+  | Disk | Scan for bad sectors | Reads the whole volume and recovers what it can (chkdsk /r). It can take hours and strains a failing disk: copy the data first. |
+  | Windows | Repair Windows files | Checks and restores damaged system files (sfc, offline). |
+  | Windows | Undo half-installed updates | Cancels updates that did not finish installing (DISM). |
+  | Windows | Remove an update | Uninstalls the installed update you pick. |
+  | Windows | Free Windows space | Cleans up superseded Windows components. |
+
+- Repairs that cannot be undone are marked so, and ask you to type the **code on the PC's screen**.
+- One repair runs at a time on each PC. Its output shows live; when it ends, the PC diagnoses itself again and the
+  result (No errors, Repaired, Failed or Not applicable) stays in the history below. Every repair is in the **Log**.
+- While a repair runs, the PC cannot go back to its disk. Each repair has a time limit shown before you run it.
+- Repairs change the PC's disk: copy anything important first.
+
+**Scheduled repair**: in **Power > Boot from the network**, with one PC selected, choose the repair in **Once
+booted**. If it cannot be undone, tick that you understand. The PC restarts, and Rescate runs the repair by itself
+after its first diagnosis. **Network boot > PCs > Scheduled** lists the waiting ones; cancel one there. A scheduled
+repair expires after 24 hours.
+
+**Recent attempts** shows each PC that asked to boot from the network and how far it got.
+
+**When it does not work**
+
+- *Cannot listen: another program uses the network boot ports*: Windows' Internet Connection Sharing
+  (SharedAccess), a DHCP Server or WDS on the server PC uses ports 67/69. Stop that service, then turn network boot
+  off and on.
+- *The firmware rejected the loader*: that PC does not accept the Secure Boot loader. Press **Use the other loader**
+  next to it and boot it again.
+- *no_network_entry* in Results after **Boot from the network**: that PC has no network boot in its firmware. Turn
+  it on in the BIOS/UEFI setup, or use F12.
+- *Another boot server on the network*: PCs may boot into that one instead. Turn one of them off.
+- *Not applicable* after a repair: the PC is not in the state that repair is for (for example, Convert the disk to
+  GPT on a disk that is already GPT). Its summary says why. Nothing was changed.
 
 ---
 
