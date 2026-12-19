@@ -847,7 +847,7 @@ list and the PC open one after the other; **Back** returns to the list.
 **The diagnosis** opens with the warnings (the serious ones first), then disks (health, temperature, wear, MBR or
 GPT), volumes and free space, the boot chain (EFI partition, boot configuration, winload), the installed Windows
 (version, installed and half-installed updates, blue screen dumps) and the latest critical events. **Diagnose again**
-asks the PC for a new one. **Back to disk** restarts the PC from its disk. On the PC itself, the **D** key does the
+asks the PC for a new one. **Restart** restarts the PC from its disk; **Shut down** turns it off. On the PC itself, the **D** key does the
 same.
 
 **Repairs**
@@ -1082,17 +1082,47 @@ Every day the database and the server key are copied; the newest 14 are kept. **
 Keep the backups on another disk or a network share (`CarpetaCopias` in `config.inf`). To bring one back, see
 [section 27.4](#274-restoring-a-backup).
 
-### 23.6 Telegram alerts
+### 23.6 Licences
+
+Owner only. The AnyGuardian licences of this server: which programs each one covers and how many PCs it counts.
+
+- **Installation id (licence)** and **Server key (licence)**: send both lines to whoever gives you NetGuardian; they
+  make your licence from them.
+- **Add licence**: paste the licence as you received it (it starts with `AG2.`). It only works on this server.
+- Each licence shows how many PCs it uses (for example *12 of 30 PCs*). When a licence is full, a new PC cannot join;
+  removing a PC from the console frees its place. A PC that is reinstalled keeps its place.
+- A server activated with an earlier activation code keeps NetGuardian and DeskGuardian without a PC limit; you do
+  not need to do anything.
+- BugGuardian and VisorGuardian are free: they need no licence, with or without NetGuardian.
+- **Paired programs**: when DeskGuardian or BootGuardian asks to work with this server, its request appears here with an
+  8-character code. Check the program shows the same code, then press **Pair**. A paired program renews its permit
+  every day; **Unpair** stops it, but its PCs keep their places (it may still be running without a connection).
+  **Free its PCs** releases the places of that program only, for a program that is gone for good (it is logged); an
+  unpaired program then disappears from the list.
+- If a new licence allows fewer PCs than you have, the PCs already in keep working, but no new PC joins until you are
+  under the limit again.
+- **DeskGuardian:** when NetGuardian installs DeskGuardian on a PC for the first time, that PC takes a place of a
+  licence that includes DeskGuardian (the same place it already uses for NetGuardian, if the licence covers both).
+  Without a free place it is not installed and the console names the PCs. Updates and repairs never need a place, and
+  PCs that already had DeskGuardian before this version take none. Removing the PC, or uninstalling DeskGuardian from
+  it, frees the place. A server activated with an earlier code installs DeskGuardian without limit, as before.
+- **BootGuardian:** a PC takes a place of a licence that includes BootGuardian the first time you send it a capture or
+  restore from the console (the same place it uses for NetGuardian, if it is enrolled and the licence covers both).
+  Without a free place nothing is sent and the window names the PCs. A recovery older than this version must be updated
+  first: it does not send the PC's identity. BootGuardian never says a PC is gone, so its places are freed only with
+  **Free the BootGuardian PCs** in this section. BootGuardian used on its own, from its own window, is not counted.
+
+### 23.7 Telegram alerts
 
 See [section 24](#24-telegram-alerts).
 
-### 23.7 Diagnostic access
+### 23.8 Diagnostic access
 
 Creates a read-only **Diagnostic code** so NetGuardian support can see this server's malfunctions in BugGuardian.
 Choose a **Name** and a **Duration**, then copy the code: it is shown only once. It expires by itself; **Revoke** ends it
 at once.
 
-### 23.8 Tokens
+### 23.9 Tokens
 
 **Tokens…** creates and shows the install tokens ([section 7.1](#71-create-a-group-and-a-token)).
 
@@ -1206,6 +1236,7 @@ Set-up (ConfigGuardian > Integrations > MikroTik): the router's address, a user 
 
 When the server is connected to a BootGuardian server, a dialog lets technicians capture a disk image from one PC and
 deploy images to others over the network. This integration is configured by the vendor and its window is in Spanish.
+It needs a licence that covers BootGuardian ([section 23.6](#236-licences)); without one the imaging actions stay hidden.
 
 ---
 
@@ -1366,7 +1397,7 @@ netguardian-agent run --data-dir C:\temp\agent --dry-run --simulate-uwf
 | No Telegram alerts | **Send a test**; check the server reaches `api.telegram.org` and the last error shown |
 | Agents stay on an old version | **Settings > Agent updates**; under the write filter they wait for maintenance |
 | The console says **Reconnecting…** | The server is restarting or unreachable; it reconnects by itself |
-| Something else | Create a diagnostic code for support ([23.7](#237-diagnostic-access)) |
+| Something else | Create a diagnostic code for support ([23.8](#238-diagnostic-access)) |
 
 Server log: `C:\ProgramData\AnyGuardian\NetGuardian\Server\logs\server-<date>.log`. Agent errors show in each PC's
 **History > Agent warnings and errors**.

@@ -51,6 +51,8 @@ console in a browser. Free, with no subscriptions, licences or paid tiers.
 - Signed commands, https, daily backups, and signed automatic updates for the server and the agents.
 - The school's own name, logo, colours and language (English or Spanish).
 - Optional UniFi (access points and WiFis) and MikroTik (interfaces, DHCP, firewall) pages.
+- AnyGuardian licences in **Settings → Licences**: DeskGuardian and BootGuardian pair with the server, and each
+  licence counts its PCs once for every program. BugGuardian and VisorGuardian are free.
 
 ## Screenshots
 
