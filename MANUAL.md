@@ -654,6 +654,10 @@ The Windows recovery partition can be deleted too: the agent first moves Windows
 again at the end, so it keeps working (C: needs about 1.5 GB free for it). Growing takes a few minutes; do not turn
 the PC off. The result lists each step with ✓ or ✗; a failed step stops the rest.
 
+On an MBR disk Windows can leave a few MB at the end of the disk that C: cannot use. When you ask for all the space,
+C: grows up to the most Windows allows. If you ask for clearly more than that, the step fails and says how many MB C:
+can have. This needs agent 0.1.82 or later.
+
 What cannot be changed, and why, is shown on the partition or at the top:
 
 - the whole disk: a dynamic disk, BitLocker on, restore at restart on (do it in maintenance), a freezer such as Deep
@@ -886,6 +890,9 @@ repair expires after 24 hours.
 - *Cannot listen: another program uses the network boot ports*: Windows' Internet Connection Sharing
   (SharedAccess), a DHCP Server or WDS on the server PC uses ports 67/69. Stop that service, then turn network boot
   off and on.
+- *Off: BootGuardian runs its own network boot*: two network boot servers on one network race for the same PCs, so
+  NetGuardian stays off while BootGuardian has its own. Start BootGuardian in integrated mode, then save these settings
+  again.
 - *The firmware rejected the loader*: that PC does not accept the Secure Boot loader. Press **Use the other loader**
   next to it and boot it again.
 - *no_network_entry* in Results after **Boot from the network**: that PC has no network boot in its firmware. Turn
