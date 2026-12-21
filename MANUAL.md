@@ -1245,6 +1245,27 @@ When the server is connected to a BootGuardian server, a dialog lets technicians
 deploy images to others over the network. This integration is configured by the vendor and its window is in Spanish.
 It needs a licence that covers BootGuardian ([section 23.6](#236-licences)); without one the imaging actions stay hidden.
 
+### 25.4 System images
+
+**Images** is available to the owner of the connected organisation with a BootGuardian licence and the restore right. **Old RAW cloning (disk copy)** opens the existing
+disk-copy workflow.
+
+- To capture one PC, open its menu and choose **Capture system image…**. Choose **Recovery copy** for a copy
+  that can be applied back to that PC and its original system disk. Choose **Prepare for cloning and capture**
+  to prepare Windows for use on other PCs. **Capture a recovery copy first** is selected by default for this
+  option. When the copy completes, open it in **Batches** and choose **Prepare for cloning and capture**.
+- To deploy, select PCs or a classroom and choose **Apply image…**. Pick a ready WIM from **System image**
+  and select **Check PCs**. Review **Excluded PCs** and the disk warnings. PCs with additional partitions
+  are excluded. Enter the **Windows language** if prompted. In **Advanced** you can set **At most N at once**
+  and **Wait for my approval after each pilot** for deployment images. At **Confirm deployment**, type the
+  requested PC name, classroom name or PC count. Only the listed eligible PCs are sent, and their system disks
+  will be erased. If disk validation changes, review the new check and confirm again.
+- Open **Images** and select **Batches** to see each PC's status and bytes copied. Use **Approve** for a family
+  waiting for approval, **Retry** for an eligible failed PC, or **Cancel PC** or **Cancel batch** to stop active
+  work. Confirm cancellation and read the reported bootability and finishing notices.
+
+The owner reported that the Hyper-V lab (layer 3) and real-PC tests passed on 21 December 2026.
+
 ---
 
 ## 26. Companion programs

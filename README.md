@@ -34,6 +34,8 @@ console in a browser. Free, with no subscriptions, licences or paid tiers.
 - Rename PCs, set IP addresses, Wake-on-LAN, restart and shut down with a countdown.
 - Network boot into a rescue system for PCs that do not start: diagnosis of disks, boot and Windows, and repairs
   from the console (boot files, MBR to GPT, chkdsk, sfc, half-installed updates).
+- System images with a BootGuardian licence: capture a PC's Windows as a recovery copy or prepare it for cloning,
+  then apply an image to a PC, a selection or a whole classroom, one PC per model first, with progress per PC.
 - Block USB storage, sound, CD/DVD and internet, and block websites or programs by timetable.
 
 **Know what is going on**
