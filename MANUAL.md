@@ -1264,7 +1264,14 @@ disk-copy workflow.
   waiting for approval, **Retry** for an eligible failed PC, or **Cancel PC** or **Cancel batch** to stop active
   work. Confirm cancellation and read the reported bootability and finishing notices.
 
-The owner reported that the Hyper-V lab (layer 3) and real-PC tests passed on 21 December 2026.
+Before the first use:
+
+- The server needs NetGuardian 0.1.84 or later (0.1.83 did not include the imaging program) and BootGuardian 0.2.0 or
+  later in integrated mode.
+- After updating the server, press **Prepare again** in the network boot settings. Until then PCs start the previous
+  recovery image, which cannot capture or apply images.
+- A complete capture and deployment has not been tested on real PCs yet. Applying an image erases the whole disk: try it
+  first on one PC that has a backup, not on a whole classroom.
 
 ---
 
