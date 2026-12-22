@@ -214,7 +214,7 @@ The sign-in page also offers:
 
 ### 6.1 Layout
 
-- **Left menu**: **PCs**, **Dashboard**, **Activity**, **Log**, **UniFi** and **MikroTik** (when set up), and at the
+- **Left menu**: **PCs**, **Dashboard**, **Activity**, **Programs**, **Maintenance**, **Log**, **UniFi** and **MikroTik** (when set up), and at the
   bottom **Admins** and **Settings**. **Collapse** / **Expand** shrinks it to a rail of icons. On a phone the menu
   becomes tabs.
 - **Header**: the school's name and logo, **Search PCs** (by name, IP or user), **ES / EN**, the light/dark button and
@@ -233,6 +233,7 @@ hardware, password attempts). When some PCs wait for a restart after Windows upd
 The **toolbar** has:
 
 - the **group picker**: **All PCs** or one of your groups ([section 8](#8-groups-and-pc-types));
+- **Is it ready?**, with a group open ([section 13.8](#138-is-the-classroom-ready));
 - **{shown} of {total}**;
 - **Show offline** (off by default), **Only protected** and **Only those waiting for a restart**;
 - **List** / **Cards** / **Classroom**: a table (the default), one card per PC with the main facts and **More info**
@@ -463,7 +464,11 @@ Each command opens the **Results** panel. It shows, per PC: **Queued**, **Sent**
 **Failed**, **Expired**, **Skipped** or **Canceled**, and **{done} of {total} finished**.
 
 - Filter by **All**, **Failed** or **Waiting**.
-- **Show output** shows what a script or command printed.
+- **To check** appears after collecting files when a PC had nothing in the folder (**Empty**) or had open files that were
+  not collected (**Incomplete**).
+- **Retry on the {n} PCs that failed** sends the same command again, only to the PCs where it failed or that never got
+  it. It is not offered for scripts, nor for changes of name, IP address or disk.
+- A script's results show their first line. **Show output** shows everything a script or command printed.
 - **Export** saves the results; **Download zip** downloads collected files.
 - The panel keeps every command sent from the PCs page: the newest is open, older ones are folded and still update.
   **Remove {name} from the list** removes one. The list is lost when you reload or close the page.
@@ -518,8 +523,11 @@ It needs the console over https (or on the server itself, with `localhost`).
 
 - **Allowed websites**: one per line, for example `classroom.google.com/*`. Each one includes its subdomains.
   **Add:** offers ready-made lists such as Google Classroom.
-- It lasts until the PC restarts or shuts down, or until you press **Give internet back**.
-- PCs that are off get the cut if they start within 2 hours.
+- **Until**: a time of today, or **20 minutes** / **55 minutes** from now. The PC gives internet back by itself then, even
+  if it has lost the server. It uses the PC's own clock. PCs with an agent older than 0.1.85 ignore the time, and the
+  dialog says how many there are.
+- Without a time it lasts until the PC restarts or shuts down, or until you press **Give internet back**.
+- PCs that are off get the cut if they start within 2 hours and before the end time.
 - Students see a page that says internet is blocked for the lesson, and which sites they can open.
 - Other programs with their own connection can still go out.
 
@@ -552,6 +560,17 @@ asks the PCs for the last part and keeps the summary.
 - **Last 30 minutes** asks the PCs what they remember of the last half hour, even without monitoring. Nothing is
   kept.
 - **Earlier monitorings** lists past summaries (kept 30 days), by class and **By PC**. **Delete** removes one.
+
+### 13.8 Is the classroom ready?
+
+On the PCs page, open a group and press **Is it ready?**. It counts the group's PCs, each one once, and names those that
+are not ready with the reason:
+
+- **With a problem**: an open fault ([section 17.11](#1711-faults-night-maintenance-failures-and-start-up)), a failing disk, or a
+  program of the group's list missing or old ([section 16.3](#163-programs-of-each-group));
+- **Off** (or not connected), **Busy** (restarting, restoring or updating) and **No data** (its programs are not known yet).
+
+It only knows what the console knows: a fault nobody reported does not show.
 
 ---
 
@@ -661,7 +680,8 @@ can have. This needs agent 0.1.82 or later.
 What cannot be changed, and why, is shown on the partition or at the top:
 
 - the whole disk: a dynamic disk, BitLocker on, restore at restart on (do it in maintenance), a freezer such as Deep
-  Freeze running, or someone signed in;
+  Freeze, RollBack Rx or Reboot Restore Rx (NetGuardian refuses while the last two are installed, even if
+  their protection is off), or someone signed in;
 - a partition: it comes before C:, Windows needs it (boot, reserved), it is the maker's recovery, it is an extended or
   logical partition, or it holds the page file, a service's program, user profiles or folders, a shared folder,
   shadow copies or NetGuardian's folders, or it is mounted in a folder (what it holds cannot be seen).
@@ -686,6 +706,9 @@ restore, like everything else.
 **Files > Collect files** zips that folder on each PC and uploads it: one zip per PC in **Results** (**Download zip**).
 If the server has a collection folder set, it also unpacks them there: one folder per collection (date and time) and
 one folder per PC inside. Zips are kept 30 days. Collect before shutting down or restoring the PCs.
+
+Results mark the PCs whose folder was **Empty** and those left **Incomplete** because a file was open. Ask the students
+to save and close, and collect again before restoring. NetGuardian cannot tell whether the right work was handed in.
 
 ### 15.3 File settings
 
@@ -719,6 +742,31 @@ restarting).
 grouped, with how many PCs have each. **Uninstall** removes one silently: MSIs with `msiexec /x`, others with their own
 quiet command or the **Silent arguments** you give. PCs with the write filter must be in maintenance first, or the
 program comes back at the next restore.
+
+### 16.3 Programs of each group
+
+The **Programs** page (left menu) shows, for a group and its subgroups, which PCs have the programs they must have:
+**Right**, **Missing**, **Old** (with its version) or **No data** (the PC has not sent its list yet). **Only those with
+something pending** hides the rest. Only programs installed for the whole computer are seen: not those installed for one
+user, nor Microsoft Store apps.
+
+**Edit list** (also **Programs to check** in the group's menu) needs the *Install software* right:
+
+- **Add programs** offers what the group's PCs have; **Start from a PC** narrows it to one. **Write it by hand** is for a
+  program no PC has yet.
+- Each entry has the text that recognises it, the publisher and an optional **Minimum version**. It can carry an
+  **Installer** with its silent arguments; without one it is only checked.
+- Subgroups inherit the list. **Do not check here** leaves an inherited program out of one group.
+
+**Bring up to date** installs what is missing or old, only on the PCs that need it, one program at a time, and then checks
+the PC's own list. Try it first on one PC with **PCs**.
+
+- **Start only when nobody is using them** is on by default. It is checked when each program starts: whoever signs in
+  later may lose open work when the PC restarts (on agents older than 0.1.85). Turn it off for classrooms that sign in by
+  themselves.
+- PCs with whole-disk protection restart two or three times per program. PCs that are off get it when they start, for 7
+  days.
+- If a PC does not get its protection back it shows **Unprotected**, and the rest of its queue stops.
 
 ---
 
@@ -900,6 +948,33 @@ repair expires after 24 hours.
 - *Another boot server on the network*: PCs may boot into that one instead. Turn one of them off.
 - *Not applicable* after a repair: the PC is not in the state that repair is for (for example, Convert the disk to
   GPT on a disk that is already GPT). Its summary says why. Nothing was changed.
+
+### 17.11 Faults, night maintenance, failures and start-up
+
+The **Maintenance** page (left menu) has four tabs.
+
+**Faults.** Each PC carries a label with a QR code; whoever sees a fault scans it with a phone and describes it, without a
+password. The owner turns it on with **Accept faults**. **QR labels** prints them: open the console with the server's name
+or IP first, because the labels carry that address and the phone must be able to reach it. The page a label opens shows
+only the PC's name and what is already reported. **Close fault** takes a note, which can also go to the PC's
+**Interventions**. **Change code** makes an old label stop working.
+
+**At night.** **Add maintenance** gives a group its nights and hours (1 to 14 hours) and what to do: **Turn on the PCs that
+are off**, **Update Windows**, **Bring the group's programs up to date** and, **When finished**, shut down none, the ones it
+turned on, or all.
+
+- A PC someone is using is left alone. Nothing new starts in the last 30 minutes; an update already installing is not cut.
+- It covers subgroups, except those with maintenance of their own.
+- It needs the *Scheduled tasks* right and acts with the rights of whoever saved it last.
+- **Stop** ends tonight's: what has started finishes. **Last nights** shows what happened on each PC for 14 nights. A PC
+  left **Unprotected** needs you to turn its protection on.
+- Updating and shutting down need agent 0.1.85. Try it on one or two PCs before a whole classroom.
+
+**Fail the most.** The last 30 days per PC: blue screens, sudden shutdowns, disk or battery, hot days, failed restores and
+faults. Power cuts (three or more PCs off at once) and failed commands are not counted.
+
+**Start-up.** How long Windows takes to show its first screen, slowest first; over 60 seconds is **Slow**. The board's own
+start is not counted. Needs agent 0.1.85.
 
 ---
 
@@ -1190,11 +1265,14 @@ one message. Its title says how many PCs (`· 12 PCs`), a 🏫 line counts them 
 | **Antivirus out of date** | A PC's Defender signatures are more than 7 days old |
 | **Restart pending** | A PC has been waiting more than 3 days to restart (after Windows updates) |
 | **Not connected** | A PC has not connected for more than 7 days |
+| **Fault** | Someone reported a fault with a PC's QR label (what they wrote is not sent) |
+| **Unprotected after maintenance** | A PC ended its night maintenance without its protection |
 
 The first seven, **High temperature**, **Antivirus out of date** and **Restart pending** are on by default.
-**Not connected** is off by default: in the holidays it would fire for almost every PC.
+**Not connected** is off by default: in the holidays it would fire for almost every PC. **Fault** and **Unprotected after
+maintenance** are off too.
 
-The last three are checked once an hour. Each is sent once per PC, and again only after it was solved and came back;
+**Antivirus out of date**, **Restart pending** and **Not connected** are checked once an hour. Each is sent once per PC, and again only after it was solved and came back;
 when several PCs are found at once they come in one message. Turning one of them on later also tells you about PCs
 that were already in that state.
 
@@ -1489,7 +1567,7 @@ grant it one admin at a time.
 |---|---|
 | Network | Show the network settings · Test internet and DNS · Flush the DNS cache · Repair the network stack (needs a restart) · Prepare Windows for Wake-on-LAN |
 | Printing | Clear a stuck print queue · Show printers and jobs |
-| Windows Update | Show pending updates · Last installed updates · Repair Windows Update |
+| Windows Update | Show pending updates · Last installed updates · Repair Windows Update · Secure Boot certificates (2023) |
 | System and maintenance | Free disk space · Check the disk · Restart into the BIOS/UEFI · Restart once in safe mode · Apply group policies · Sync the clock · Check Windows files (sfc) · Repair the Windows image (DISM) · Uptime and last restart · Programs that start with Windows |
 | Users | User profiles and their size · Delete profiles unused for 90 days · Who is signed in · Sign in automatically as Alumno |
 | Antivirus (Defender) | Defender quick scan · Update Defender signatures · Threats Defender found |
@@ -1497,6 +1575,11 @@ grant it one admin at a time.
 **Delete profiles unused for 90 days** never deletes Administrator or Alumno profiles, nor one signed in. Do not use it
 on PCs with protection installed, not even in maintenance: every restart puts profiles back to the baseline, so they
 all look unused. **Check the disk** leaves the repair for the next restart; with protection on, run it in maintenance.
+
+**Secure Boot certificates (2023)** only reads. The 2011 certificates expired in 2026: a PC without the new ones starts as
+usual but gets no new start-up protections. Its answer, in Spanish, is `AL DÍA` (up to date), `CERTIFICADOS PUESTOS`
+(installed, Windows has not finished), `PENDIENTE` (missing: install Windows updates, then look for a newer BIOS),
+`NO SE APLICA` (Secure Boot is off or absent) or `SIN DATOS` (could not be read).
 
 **Prepare Windows for Wake-on-LAN** turns on wake by magic packet on the wired network cards and turns off Fast
 Startup; Wake-on-LAN must also be on in each PC's BIOS/UEFI. **Restart into the BIOS/UEFI** works only on UEFI PCs and
@@ -1514,5 +1597,7 @@ agent running so the PC stays in the console; the next restart goes back to norm
 | Windows Update, restart pending, last session | 0.1.71 |
 | Administrator terminal, high temperature alert, Connection column | 0.1.72 |
 | Restart pending alert (counts from the server's 0.1.74 on) | 0.1.71 |
+| Partitions | 0.1.79 |
+| Night updates and shutdown, start-up times, end time of the internet cut | 0.1.85 |
 
 Agents update themselves from the server ([section 23.3](#233-agent-updates)).

@@ -23,12 +23,17 @@ console in a browser. Free, with no subscriptions, licences or paid tiers.
 **Run the classroom**
 - Live thumbnails of every screen, view a screen, or take remote control in the browser.
 - Messages, screen lock, show your screen on every PC, open a web page.
-- Cut internet but leave the sites you allow, such as Google Classroom.
-- Send files to the PCs and collect students' work as one zip per PC.
+- Cut internet, until a time you choose, but leave the sites you allow, such as Google Classroom.
+- See before the lesson how many PCs of the classroom are ready, and why the others are not.
+- Send files to the PCs and collect students' work as one zip per PC, with a warning when a folder was empty or a file open.
 - Quick polls (anonymous by default) and class activity monitoring.
 
 **Look after the PCs**
 - Install MSI/EXE software silently, see and uninstall installed programs.
+- A list of programs per classroom: see which PCs lack one or have it old, and bring only those up to date.
+- Night maintenance: turn the PCs on, update Windows and programs, and shut them down when nobody is there.
+- Fault reports with a QR label on each PC, scanned with a phone; which PCs fail the most and which start slowly.
+- Retry a command only on the PCs where it failed.
 - Windows Update from the console, with protection handled for you.
 - PowerShell script library, an administrator terminal, running programs, services and event logs.
 - Rename PCs, set IP addresses, Wake-on-LAN, restart and shut down with a countdown.
