@@ -214,9 +214,9 @@ The sign-in page also offers:
 
 ### 6.1 Layout
 
-- **Left menu**: **PCs**, **Dashboard**, **Activity**, **Programs**, **Maintenance**, **Log**, **UniFi** and **MikroTik** (when set up), and at the
-  bottom **Admins** and **Settings**. **Collapse** / **Expand** shrinks it to a rail of icons. On a phone the menu
-  becomes tabs.
+- **Left menu**: **PCs**, **Dashboard**, **Map**, **Activity**, **Programs**, **Maintenance**, **Log**, **UniFi** and **MikroTik** (when set up), and at the
+  bottom **Admins** and **Settings**, each an icon with its name under it. On a phone the menu is a bar at the bottom
+  with the first four; the others open from **More**.
 - **Header**: the school's name and logo, **Search PCs** (by name, IP or user), **ES / EN**, the light/dark button and
   **Sign out**.
 - **Status bar** (bottom): total PCs, how many are online, **Live** (or **Reconnecting…** if the connection to the
@@ -226,8 +226,8 @@ The console updates by itself: no need to reload.
 
 ### 6.2 The PCs page
 
-At the top, the page title shows three figures: **online**, **protected** and **warnings** (low disk, failing
-hardware, password attempts). When some PCs wait for a restart after Windows updates, a fourth figure shows
+At the top, the page title shows three figures: **online**, **protected** and **with warnings** (low disk, disk or
+battery problems, repeated wrong passwords, a failed restore or Windows update, a restart pending). When some PCs wait for a restart after Windows updates, a fourth figure shows
 **waiting for a restart**.
 
 The **toolbar** has:
@@ -236,18 +236,21 @@ The **toolbar** has:
 - **Is it ready?**, with a group open ([section 13.8](#138-is-the-classroom-ready));
 - **{shown} of {total}**;
 - **Show offline** (off by default), **Only protected** and **Only those waiting for a restart**;
-- **List** / **Cards** / **Classroom**: a table (the default), one card per PC with the main facts and **More info**
-  for the rest, or a grid of live screen thumbnails ([section 14.3](#143-the-classroom-view)).
+- **List** / **Cards** / **Classroom**: a table (the default), one small card per PC (a ring with the disk in use, who
+  is signed in, its protection and its free space; those with warnings first, then online and offline; the arrow opens
+  the rest), or a grid of live screen thumbnails ([section 14.3](#143-the-classroom-view));
+- **Map**, with a group open: each PC where it is in the room, seen from the teacher's desk. **Place PCs** (needs the
+  *Manage groups* right): pick a PC, then its place, up to 12 rows of 12. The PCs not placed stay in a list below.
 
 ### 6.3 The list
 
-By default the list shows the status light, **Name**, **Session**, **Last seen** and **V.Agent** (agent version). The
-light is green when the PC is on, grey when off, yellow while it is busy (restarting, installing Windows updates,
-waiting for a restart) and red when it needs attention (Windows Update failed, a failing disk); hold the pointer on it
-for the reason. **Session** shows who is signed in now, or the last user and when.
+By default the list shows the status, **Name**, **Session**, **IP**, **Protection** and **Disk used** (a bar and the
+percentage: amber over 80 %, red over 90 %). The status light is green when the PC is on, grey when off, yellow while it is busy (restarting, installing Windows updates,
+waiting for a restart) and red when it needs attention (Windows Update failed, a failing disk); the reason is
+written under the name. **Session** shows who is signed in now, or the last user and when.
 
 **Columns** (the icon at the right of the header row) adds or removes columns: **IP**, **System**, **Windows version**,
-**Protection**, **Restores**, **Last restore**, **Last baseline**, **Free disk**, **Total disk**, **Memory**, **Model**,
+**Protection**, **Restores**, **Last restore**, **Last baseline**, **Disk used**, **Total disk**, **Memory**, **Model**,
 **Health**, **Connection** and others; **System** shows Windows and its version in one column (for example
 **Win 11 Education - 24H2**). **Default columns** brings back the ones above. Drag the edge of a column header to
 change its width; double-click the edge to fit the content. Columns and widths are kept in this browser.
@@ -371,6 +374,35 @@ selection bar or the PC's menu. A typed PC is seen and managed only by the owner
 (**See teachers' PCs**, **See Administration PCs**, **See Classroom PCs**, **See Office PCs**). Use it to keep staff
 PCs out of the reach of lab technicians or teachers.
 
+### 8.3 Map of the buildings
+
+**Map** in the left menu draws each building with its floors, and each classroom or office in its place. A building is a
+group, and each room is a group too, so everything you do with groups works with the rooms.
+
+**Looking and acting**
+
+- Pick the building at the top and the floor at the left. Each room shows how many of its PCs are on and whether any has
+  warnings. **Need attention** lists the rooms with warnings, on every floor.
+- Click a room to see its PCs. **Select room** or **Select the whole floor** opens the usual selection bar
+  ([section 10](#10-working-with-selected-pcs)). **Room map** opens the room with each PC at its desk
+  ([section 6.2](#62-the-pcs-page)).
+- **Choose PCs** says which PCs are in the room. A chosen PC joins the room's group, with its programs and permissions, and
+  leaves the room it was in on the map. Its other groups do not change.
+
+**Drawing** (needs the *Manage groups* right and a computer: on a phone the map is only to look and act)
+
+1. **Building** adds one: a new group or one you already have. **Edit map** changes one that exists.
+2. **Floor** adds a floor. Start from **Central corridor**, **One row**, **Blank** or **Like the one below**.
+3. Pick what to draw (**Classroom or office**, **Corridor**, **Stairs**, **Toilets**, **Exit**, **Playground**) and drag on
+   the grid. Drag a piece to move it and its corner to resize it, or use the arrows and Shift + arrows. **Undo** or Ctrl + Z
+   goes back.
+4. **Rooms not placed** and **Other groups** list the groups you already have: pick one and click where it goes.
+5. **Save**. New rooms become groups of the building. An unfinished drawing is kept in that browser tab until you save or
+   discard it.
+
+A room can be on the map of one building only. **Take off the map**, **Remove this floor** and **Delete the map** remove
+only the drawing: the groups and their PCs stay. Admins limited to some groups see the other rooms without a name.
+
 ---
 
 ## 9. Protection and restore
@@ -441,9 +473,9 @@ PCs selected and their names show at the right of the buttons.
 |---|---|
 | **Power** | **Restart**, **Shut down**, **Power on**, **Sign out**, **Sign in…** |
 | **Classroom** | **Message**, **Lock** / **Unlock**, **Show my screen**, **Cut internet…** / **Give internet back**, **Open web page**, **Poll**, **Past polls**, **Monitor the class** |
-| **Remote** | **Remote control**, **Running programs…**, **Terminal (administrator)…**, **Services**, **Errors and warnings**, **Disk space…**, **History**, **Install DeskGuardian** |
+| **Remote** | **Remote control**, **Running programs…**, **Terminal (administrator)…**, **Services**, **Errors and warnings**, **Why is it not working?**, **Disk space…**, **History**, **Install DeskGuardian** |
 | **Files** | **Send files**, **Collect files**, **Settings** (file folders) |
-| **Maintenance** | Scripts: **Scripts and library…**; Clean-up and antivirus: **Free disk space**, **Defender: quick scan**, **Defender: update signatures**; Programs: **Programs**, **Install software**, **Install Windows updates**, **Update agent** |
+| **Maintenance** | Scripts: **Scripts and library…**; Clean-up and antivirus: **Free disk space**, **Defender: quick scan**, **Defender: update signatures**; **Printers**; Programs: **Programs**, **Install software**, **Install Windows updates**, **Update agent** |
 | **Protection** | **Restore**, **New baseline**, **Turn protection on**, **Turn protection off**, and **Settings** (restore schedule, restrictions, taskbar icon, timetable blocks) |
 | **Group** | Add to a group, or remove from the current one |
 | **PC type** | Teacher, Administration, Classroom, Office or none |
@@ -464,8 +496,10 @@ Each command opens the **Results** panel. It shows, per PC: **Queued**, **Sent**
 **Failed**, **Expired**, **Skipped** or **Canceled**, and **{done} of {total} finished**.
 
 - Filter by **All**, **Failed** or **Waiting**.
-- **To check** appears after collecting files when a PC had nothing in the folder (**Empty**) or had open files that were
-  not collected (**Incomplete**).
+- **To check** appears after collecting files when something is not right with a PC's work
+  ([section 15.2](#152-collect-files)).
+- After installing with **Save as the new baseline after installing** on a PC whose whole disk is restored, the result says
+  after the next restore whether the program is **Still there after restoring** or **Gone at the restore**.
 - **Retry on the {n} PCs that failed** sends the same command again, only to the PCs where it failed or that never got
   it. It is not offered for scripts, nor for changes of name, IP address or disk.
 - A script's results show their first line. **Show output** shows everything a script or command printed.
@@ -690,6 +724,28 @@ Before acting the agent reads the disk again: if anything changed since you look
 Growing C: needs the *Run commands* right and is recorded in Activity. A PC with an older agent shows *update its
 agent*.
 
+### 14.7 Why is it not working?
+
+**Remote → Why is it not working?**, or right-click one online PC (needs the *Run commands* right). Pick **Internet**,
+**Printing**, **Sound** or **It is slow**: the PC is looked at without changing anything and the console says the cause in
+plain words and what to do. If internet is cut or a site blocked from NetGuardian itself, it says so first.
+
+Where there is a safe fix there is a button: clear the name cache, set the clock, start printing or sound, resume a
+printer, delete stuck print jobs, free up space. What deletes something asks first. Afterwards the PC is looked at again.
+
+- On a protected PC, what is fixed is lost at the next restore: to keep it, do it in maintenance and save the baseline.
+- It cannot see the volume or mute of the student's session, nor the printers each user connects from a print server.
+
+### 14.8 Printers
+
+**Maintenance → Printers** for one PC or several (needs the *Run commands* right) lists the printers with their address,
+driver, what is wrong and the jobs waiting, and which of the selected PCs lack each one.
+
+- **Add printer**: name, IP address and a driver that is already on the PCs; the button beside a printer adds it where it is missing. On protected PCs
+  it is lost at the next restore unless you do it in maintenance and save the baseline.
+- With one PC you can also print a test page and delete the waiting jobs. Only the jobs shown are deleted, not one
+  sent meanwhile.
+
 ---
 
 ## 15. Files
@@ -707,8 +763,19 @@ restore, like everything else.
 If the server has a collection folder set, it also unpacks them there: one folder per collection (date and time) and
 one folder per PC inside. Zips are kept 30 days. Collect before shutting down or restoring the PCs.
 
-Results mark the PCs whose folder was **Empty** and those left **Incomplete** because a file was open. Ask the students
-to save and close, and collect again before restoring. NetGuardian cannot tell whether the right work was handed in.
+**Expected file types (optional)**, for example `docx, pdf`, tells you when a PC has none. Everything is collected anyway.
+
+Results mark the PCs to check:
+
+- **Empty**: nothing in the folder;
+- **Incomplete**: a file was open and was not collected;
+- **Unchanged**: there is only what you handed out, exactly as it was;
+- **Other type**: no file of the expected types;
+- **Unreadable**: the zip cannot be opened to review it.
+
+Ask the students to save and close, and collect again. Before **Restore**, **Restart** or **Shut down**, the confirmation
+names the protected PCs whose work of the last day was not collected, or not well. NetGuardian looks only at names, sizes and whether
+a file is the one handed out: it cannot tell whether the work is right.
 
 ### 15.3 File settings
 
@@ -747,7 +814,8 @@ program comes back at the next restore.
 
 The **Programs** page (left menu) shows, for a group and its subgroups, which PCs have the programs they must have:
 **Right**, **Missing**, **Old** (with its version) or **No data** (the PC has not sent its list yet). **Only those with
-something pending** hides the rest. Only programs installed for the whole computer are seen: not those installed for one
+something pending** hides the rest. There is one row per PC with only what is not right; **Program** shows how one program is on
+every PC. Only programs installed for the whole computer are seen: not those installed for one
 user, nor Microsoft Store apps.
 
 **Edit list** (also **Programs to check** in the group's menu) needs the *Install software* right:
@@ -758,8 +826,9 @@ user, nor Microsoft Store apps.
   **Installer** with its silent arguments; without one it is only checked.
 - Subgroups inherit the list. **Do not check here** leaves an inherited program out of one group.
 
-**Bring up to date** installs what is missing or old, only on the PCs that need it, one program at a time, and then checks
-the PC's own list. Try it first on one PC with **PCs**.
+**Bring up to date**, on a PC's row, installs what that PC lacks or has old, one program at a time, and then checks the
+PC's own list. Tick several PCs to do them together, or use **Bring all up to date** for the whole group. A program
+without an installer shows **No installer** and is not installed: add it in **Edit list**. Try it first on one PC.
 
 - **Start only when nobody is using them** is on by default. It is checked when each program starts: whoever signs in
   later may lose open work when the PC restarts (on agents older than 0.1.85). Turn it off for classrooms that sign in by
@@ -951,7 +1020,7 @@ repair expires after 24 hours.
 
 ### 17.11 Faults, night maintenance, failures and start-up
 
-The **Maintenance** page (left menu) has four tabs.
+The **Maintenance** page (left menu) has five tabs.
 
 **Faults.** Each PC carries a label with a QR code; whoever sees a fault scans it with a phone and describes it, without a
 password. The owner turns it on with **Accept faults**. **QR labels** prints them: open the console with the server's name
@@ -975,6 +1044,12 @@ faults. Power cuts (three or more PCs off at once) and failed commands are not c
 
 **Start-up.** How long Windows takes to show its first screen, slowest first; over 60 seconds is **Slow**. The board's own
 start is not counted. Needs agent 0.1.85.
+
+**Renewal.** Which PCs to change first, with the reasons in sight: a failing or worn disk, only a mechanical disk, little
+memory, Windows 10 out of support, repeated failures in 90 days, a slow start and age. **Change first**, **Watch** or
+**Fine**; **A part may be enough** when only the disk or the memory is to blame. **Purchase date** (needs the *Other PC settings*
+right) can be set at once on the PCs of the same model that have none. Without it the age is estimated from the BIOS date and does not
+count. **Export to Excel** saves the list. It knows neither prices nor what each classroom is for.
 
 ---
 
@@ -1022,6 +1097,7 @@ Rules by days and hours, in the school's time zone. Each rule has:
 - **Needs attention**: one line per kind of problem (failing disk, health warning, failed restore, failed Windows
   update, unprotected, restart pending, settings not applied, low disk), with how many PCs, what to do, and the PCs'
   names (greyed when off). **View** opens the list with that filter;
+- **Groups**: how many PCs of each group are online; a click opens the group;
 - **Last 24 hours**: failed commands, then serious events (blue screens, malware, sudden shutdowns, high CPU
   temperature, failed restores, hardware changes, wrong administrator passwords and others).
 
@@ -1030,7 +1106,7 @@ Alerts at the top show repeated wrong passwords and PCs with little free disk.
 ### 19.2 PC details
 
 The arrow on a row, or **PC details** in its menu, shows a header with the PC (name, make and model, Windows, IP, who
-is signed in and whether it is online), four figures (protection, Windows Update, free disk, health) and these
+is signed in and whether it is online), four figures (protection, Windows Update, disk used, health) and these
 sections, each line with its own icon:
 
 - **Status**: connection, session, screen, what it is doing now;
@@ -1258,7 +1334,7 @@ one message. Its title says how many PCs (`· 12 PCs`), a 🏫 line counts them 
 | **Backup failed** | The server's daily backup failed |
 | **Low disk space** | A PC is running out of disk |
 | **Restore failed** | A restore did not finish |
-| **Hardware changed** | A part was added or removed (a missing part is reported only if still missing a minute later) |
+| **Hardware changed** | A part or device was added, removed or disconnected, named by what it is and its maker: "Disconnected: Projector Hitachi", "Disconnected: Mouse Logitech" (reported only if still missing a minute later). Screens and internal parts are checked when the PC connects and once a day; USB mice, keyboards and webcams, every hour. The model and serial number are in **Log** |
 | **DeskGuardian could not be installed** | A DeskGuardian deployment failed |
 | **Server error** | The server had an error |
 | **High temperature** | A PC's processor reached 85 °C or more; at most 2 alerts a day per PC |
@@ -1267,10 +1343,12 @@ one message. Its title says how many PCs (`· 12 PCs`), a 🏫 line counts them 
 | **Not connected** | A PC has not connected for more than 7 days |
 | **Fault** | Someone reported a fault with a PC's QR label (what they wrote is not sent) |
 | **Unprotected after maintenance** | A PC ended its night maintenance without its protection |
+| **Morning summary** | Once a day, at the time and on the days you choose (07:45, Monday to Friday): per classroom, how many PCs are ready, how many are off, and which have a problem and why |
 
 The first seven, **High temperature**, **Antivirus out of date** and **Restart pending** are on by default.
 **Not connected** is off by default: in the holidays it would fire for almost every PC. **Fault** and **Unprotected after
-maintenance** are off too.
+maintenance** are off too, and so is **Morning summary**. A PC that is off counts as off, not as faulty. If the server is off at
+that time and for the next half hour, that day has no summary.
 
 **Antivirus out of date**, **Restart pending** and **Not connected** are checked once an hour. Each is sent once per PC, and again only after it was solved and came back;
 when several PCs are found at once they come in one message. Turning one of them on later also tells you about PCs

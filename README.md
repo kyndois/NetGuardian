@@ -24,8 +24,12 @@ console in a browser. Free, with no subscriptions, licences or paid tiers.
 - Live thumbnails of every screen, view a screen, or take remote control in the browser.
 - Messages, screen lock, show your screen on every PC, open a web page.
 - Cut internet, until a time you choose, but leave the sites you allow, such as Google Classroom.
-- See before the lesson how many PCs of the classroom are ready, and why the others are not.
-- Send files to the PCs and collect students' work as one zip per PC, with a warning when a folder was empty or a file open.
+- See before the lesson how many PCs of the classroom are ready, and why the others are not; or get it by Telegram every
+  morning.
+- A map of each building, drawn in the console, with its floors, classrooms and offices, and their state.
+- A map of each classroom, with every PC in its place.
+- Send files to the PCs and collect students' work as one zip per PC, with a warning when a folder was empty, a file open or the
+  template unchanged, and again before a restart would erase it.
 - Quick polls (anonymous by default) and class activity monitoring.
 
 **Look after the PCs**
@@ -33,6 +37,9 @@ console in a browser. Free, with no subscriptions, licences or paid tiers.
 - A list of programs per classroom: see which PCs lack one or have it old, and bring only those up to date.
 - Night maintenance: turn the PCs on, update Windows and programs, and shut them down when nobody is there.
 - Fault reports with a QR label on each PC, scanned with a phone; which PCs fail the most and which start slowly.
+- "Why is it not working?": the cause of an internet, printing, sound or speed problem in plain words, with safe fixes.
+- Printers of a whole classroom: what is wrong, who lacks one, and add it by IP.
+- Which PCs to replace first, and why; and whether an installed program is still there after the restore.
 - Retry a command only on the PCs where it failed.
 - Windows Update from the console, with protection handled for you.
 - PowerShell script library, an administrator terminal, running programs, services and event logs.
