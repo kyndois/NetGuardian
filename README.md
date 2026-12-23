@@ -27,6 +27,7 @@ console in a browser. Free, with no subscriptions, licences or paid tiers.
 - See before the lesson how many PCs of the classroom are ready, and why the others are not; or get it by Telegram every
   morning.
 - A map of each building, drawn in the console, with its floors, classrooms and offices, and their state.
+- What each room has besides PCs: monitors, projectors, printers and more, with their brand and model.
 - A map of each classroom, with every PC in its place.
 - Send files to the PCs and collect students' work as one zip per PC, with a warning when a folder was empty, a file open or the
   template unchanged, and again before a restart would erase it.

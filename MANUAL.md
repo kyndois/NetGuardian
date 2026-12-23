@@ -376,32 +376,52 @@ PCs out of the reach of lab technicians or teachers.
 
 ### 8.3 Map of the buildings
 
-**Map** in the left menu draws each building with its floors, and each classroom or office in its place. A building is a
-group, and each room is a group too, so everything you do with groups works with the rooms.
+**Map** in the left menu draws each building with its floors, and each classroom or office in its place. The buildings and
+rooms of the map are not groups: drawing them or choosing their PCs never creates, renames or changes a group.
 
 **Looking and acting**
 
-- Pick the building at the top and the floor at the left. Each room shows how many of its PCs are on and whether any has
-  warnings. **Need attention** lists the rooms with warnings, on every floor.
+- Pick the building at the top and the floor at the left. Each room has the colour of its type, and says how many of its
+  PCs are on and whether any has warnings. It is paler when all its PCs are off. Under the plan, a list says what each
+  colour stands for. **Need attention** lists the rooms with warnings, on every floor.
 - Click a room to see its PCs. **Select room** or **Select the whole floor** opens the usual selection bar
-  ([section 10](#10-working-with-selected-pcs)). **Room map** opens the room with each PC at its desk
-  ([section 6.2](#62-the-pcs-page)).
-- **Choose PCs** says which PCs are in the room. A chosen PC joins the room's group, with its programs and permissions, and
-  leaves the room it was in on the map. Its other groups do not change.
+  ([section 10](#10-working-with-selected-pcs)).
+- **Choose PCs** says which PCs are in the room (needs the *Manage groups* right). A PC is in one room only: choosing it
+  takes it out of the one it was in. Its groups do not change.
 
-**Drawing** (needs the *Manage groups* right and a computer: on a phone the map is only to look and act)
+**Devices of a room**: what it has besides PCs (needs the *Manage groups* right; everyone who can see the map sees them)
 
-1. **Building** adds one: a new group or one you already have. **Edit map** changes one that exists.
+- **Add a device** enters it by hand. Say what it is (monitor, projector, TV or large screen, interactive whiteboard,
+  printer, scanner, speakers, Wi-Fi access point, switch or other), its **Brand** and its **Model**. The boxes suggest the
+  usual brands and the models you already wrote. **How many alike** adds several at once.
+- **Serial number, PC and notes** is optional: which PC it is plugged into, and anything else worth knowing.
+- **Screens found, not added** lists the monitors and projectors that the room's PCs report, with brand, model and serial
+  number. Add one, or **Add all**. If you had already entered the same one by hand in that room, its number and PC are
+  filled in. The built-in screen of a laptop is not listed. A printer is always entered by hand.
+- Devices alike are shown together (*Dell P2422H ×25*). Click them to change one, or all of them at once: brand, model or
+  **Room**, to move them.
+- If a room is taken off the map, its devices are kept in **Devices without a room**: click one to give it another room.
+  Moving a PC to another room does not move its screens.
+
+**Drawing** (needs the *Manage groups* right over every PC, and a computer: on a phone the map is only to look and act)
+
+1. **Building** adds one. **Edit map** changes one that exists.
 2. **Floor** adds a floor. Start from **Central corridor**, **One row**, **Blank** or **Like the one below**.
-3. Pick what to draw (**Classroom or office**, **Corridor**, **Stairs**, **Toilets**, **Exit**, **Playground**) and drag on
-   the grid. Drag a piece to move it and its corner to resize it, or use the arrows and Shift + arrows. **Undo** or Ctrl + Z
-   goes back.
-4. **Rooms not placed** and **Other groups** list the groups you already have: pick one and click where it goes.
-5. **Save**. New rooms become groups of the building. An unfinished drawing is kept in that browser tab until you save or
-   discard it.
+3. Pick what to draw and drag on the grid. **More** has the rest: places with PCs (reception, library, meeting room, dining
+   hall, gym, sick bay, break area, storeroom, technical room) and what helps to find the way (lift, ramp, playground,
+   sports court, garden, car park). Drag a piece to move it and its corner to resize it, or use the arrows and Shift +
+   arrows. **Undo** or Ctrl + Z goes back.
+4. Click a piece to change its name or **What it is**. In a room, **Colour and type** gives it one of 12 colours: write
+   what the colour stands for (for example, green for *Classrooms* and red for *Head office*) and it counts for the whole
+   building. The next room only needs a click on that type.
+5. **Save**. An unfinished drawing is kept in that browser tab until you save or discard it.
 
-A room can be on the map of one building only. **Take off the map**, **Remove this floor** and **Delete the map** remove
-only the drawing: the groups and their PCs stay. Admins limited to some groups see the other rooms without a name.
+**Take off the map**, **Remove this floor** and **Delete the map** remove the drawing and which PCs were in each room. The
+PCs and their groups stay as they are. Admins limited to some groups see the whole drawing, but only their own PCs in it.
+
+In version 0.1.86 the rooms were groups. When the server updates, the map keeps its rooms and their PCs. The groups that
+0.1.86 created stay too, because they may have programs or permissions: delete the building's group in **PCs** if you do
+not use it, and the map does not change.
 
 ---
 
