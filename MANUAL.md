@@ -73,6 +73,10 @@ colours and language:
 
 These are described in [section 26](#26-companion-programs).
 
+**The PCs' clock.** Each time a PC starts and connects over https, the agent sets its clock to the server's time and, if
+the hour still differs, its time zone to the school's. PCs in a Windows domain keep their domain's time. Keep the
+server's own clock right: the PCs follow it.
+
 ### What works offline
 
 - PCs keep applying their protection, restore schedule, restrictions and timetable blocks when the server is down.
@@ -236,6 +240,9 @@ The **toolbar** has:
 - **Is it ready?**, with a group open ([section 13.8](#138-is-the-classroom-ready));
 - **{shown} of {total}**;
 - **Show offline** (off by default), **Only protected** and **Only those waiting for a restart**;
+- **Programs in view** (needs the *Install software* right and all groups): up to five programs whose mark shows beside every PC's name,
+  ✓ installed, ✗ not installed, ? the PC has not reported its programs yet. Pick one from the list or write part of its
+  name; the dialog says which installed names it recognises. Everyone in the school sees the same marks;
 - **List** / **Cards** / **Classroom**: a table (the default), one small card per PC (a ring with the disk in use, who
   is signed in, its protection and its free space; those with warnings first, then online and offline; the arrow opens
   the rest), or a grid of live screen thumbnails ([section 14.3](#143-the-classroom-view));
@@ -468,8 +475,8 @@ In the selection bar, **Settings** > **When they restore**:
 
 | Option | Meaning |
 |---|---|
-| **On restart** | Every restart restores |
-| **On sign-out** | When the user signs out (on Pro, without restarting) |
+| **On shutdown or restart** | Every shutdown and restart restores |
+| **On sign-out, shutdown or restart** | Also when the user signs out (on Pro and Home without restarting; with the write filter the PC restarts) |
 | **After idle time** | After the given **Minutes idle** |
 | **Every hour** | At the given **Minute past each hour** |
 | **Every day** | At the given **Time** |
@@ -477,7 +484,9 @@ In the selection bar, **Settings** > **When they restore**:
 | **Every week** | On the given **Day** and **Time** |
 | **Manually only** | Only when you press **Restore** |
 
-With the write filter on, every restart also restores; these options add extra restores. Times use the school's time
+With protection on, a shutdown or restart always restores; the other options add restores. After a power cut or a forced
+shutdown the PC restores when it is turned on: **Last restore** then says *at start*, and the Log has the unexpected
+shutdown. Times use the school's time
 zone. A clock icon next to a PC means its settings are **Waiting to apply** (it is offline and gets them when it
 connects).
 
@@ -1499,8 +1508,12 @@ info** and **Run anyway**.
 An optional remote desktop tool. When the server carries the DeskGuardian package, **Install DeskGuardian** deploys it
 to PCs with a password per PC kept encrypted, and **Control with DeskGuardian** opens a session without asking for that
 password (passwordless access, DeskGuardian 0.1.4 or later). The server can repair PCs whose DeskGuardian differs from
-its package (`[DeskGuardian] Reparar` in `config.inf`). The PC details show its state, and warn about cloned PCs that
-share a DeskGuardian ID.
+its package (`[DeskGuardian] Reparar` in `config.inf`). The PC details show its state.
+
+Two PCs with the same DeskGuardian ID (cloned disks, or network adapters that repeat their address) cannot be controlled
+with it: NetGuardian refuses rather than open the wrong PC, and says which PCs share it. Select one of them and use
+**Remote → New DeskGuardian ID** (needs the *Run commands* right). It works on several PCs at once. Anyone connected is
+cut off, the password stays, and the new ID shows in Results. With the write filter on, do it in maintenance.
 
 ---
 

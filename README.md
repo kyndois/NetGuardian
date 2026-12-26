@@ -35,6 +35,7 @@ console in a browser. Free, with no subscriptions, licences or paid tiers.
 
 **Look after the PCs**
 - Install MSI/EXE software silently, see and uninstall installed programs.
+- Up to five programs in view: a mark beside every PC's name says whether it has them.
 - A list of programs per classroom: see which PCs lack one or have it old, and bring only those up to date.
 - Night maintenance: turn the PCs on, update Windows and programs, and shut them down when nobody is there.
 - Fault reports with a QR label on each PC, scanned with a phone; which PCs fail the most and which start slowly.
@@ -45,6 +46,7 @@ console in a browser. Free, with no subscriptions, licences or paid tiers.
 - Windows Update from the console, with protection handled for you.
 - PowerShell script library, an administrator terminal, running programs, services and event logs.
 - Rename PCs, set IP addresses, Wake-on-LAN, restart and shut down with a countdown.
+- Every PC on the server's time, and new DeskGuardian IDs for cloned PCs that share one.
 - Network boot into a rescue system for PCs that do not start: diagnosis of disks, boot and Windows, and repairs
   from the console (boot files, MBR to GPT, chkdsk, sfc, half-installed updates).
 - System images with a BootGuardian licence: capture a PC's Windows as a recovery copy or prepare it for cloning,
