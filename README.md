@@ -3,7 +3,8 @@
 **Manage, protect and reset the shared Windows PCs of school labs, libraries and offices from one web console.**
 
 NetGuardian is self-hosted: one server runs inside the school, a small agent runs on each PC, and staff use the
-console in a browser. Free, with no subscriptions, licences or paid tiers.
+console in a browser. It needs an activation code, and its licence sets how many PCs it can have
+([Licences](MANUAL.md#236-licences)).
 
 [**Download the latest release**](https://github.com/kyndois/NetGuardian/releases/latest) ·
 [User manual](MANUAL.md)
@@ -28,6 +29,8 @@ console in a browser. Free, with no subscriptions, licences or paid tiers.
   morning.
 - A map of each building, drawn in the console, with its floors, classrooms and offices, and their state.
 - What each room has besides PCs: monitors, projectors, printers and more, with their brand and model.
+- An inventory made your way: tables with your own columns (options with colours, yes or no, text, real devices), a row per
+  room, and where every device is.
 - A map of each classroom, with every PC in its place.
 - Send files to the PCs and collect students' work as one zip per PC, with a warning when a folder was empty, a file open or the
   template unchanged, and again before a restart would erase it.
@@ -63,6 +66,7 @@ console in a browser. Free, with no subscriptions, licences or paid tiers.
 
 **Built for schools**
 - Admin accounts with fine-grained permissions, limited to their own labs.
+- A vault for each admin's passwords and links, encrypted in the browser: nobody else can open it, not even the owner.
 - Groups by lab or building, and PC types that keep staff PCs out of reach.
 - Clone a lab from one model PC: clones join by themselves in the right group.
 - Signed commands, https, daily backups, and signed automatic updates for the server and the agents.

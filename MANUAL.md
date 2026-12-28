@@ -1,10 +1,11 @@
 # NetGuardian User Manual
 
-Version 0.1.75 · December 2026
+Version 0.1.89 · December 2026
 
-NetGuardian is a free, self-hosted console to manage, protect and reset the shared Windows PCs of school labs,
+NetGuardian is a self-hosted console to manage, protect and reset the shared Windows PCs of school labs,
 libraries and offices. One server runs in the school; each PC runs a small agent; staff use the console in a web
-browser. There are no subscriptions, licences or paid tiers.
+browser. It needs an activation code, and its licence sets how many PCs it can have
+([section 23.6](#236-licences)).
 
 This manual is for the people who install NetGuardian and for the staff who use it every day: IT technicians,
 teachers and administrators. Labels are written as the console shows them in English. In Spanish the same
@@ -218,7 +219,7 @@ The sign-in page also offers:
 
 ### 6.1 Layout
 
-- **Left menu**: **PCs**, **Dashboard**, **Map**, **Activity**, **Programs**, **Maintenance**, **Log**, **UniFi** and **MikroTik** (when set up), and at the
+- **Left menu**: **PCs**, **Dashboard**, **Map**, **Activity**, **Programs**, **Maintenance**, **Inventory**, **Log**, **UniFi** and **MikroTik** (when set up), **Credentials**, and at the
   bottom **Admins** and **Settings**, each an icon with its name under it. On a phone the menu is a bar at the bottom
   with the first four; the others open from **More**.
 - **Header**: the school's name and logo, **Search PCs** (by name, IP or user), **ES / EN**, the light/dark button and
@@ -280,6 +281,28 @@ the rest.
 **Right-click** a PC (or the **…** button on a thumbnail) for its own menu: **View screen**, **Remote control**,
 **PC details**, **History**, **Pending actions**, **Health report**, **Move to group**, **PC type**,
 **Remove from the console…** and others. With several PCs ticked, the right-click menu acts on all of them.
+
+### 6.5 Credentials
+
+**Credentials** in the left menu keeps your sign-ins for other sites: name, site, username and password. Every admin has a
+vault of their own, and only they can open it: not even the owner sees another admin's.
+
+1. **Create your vault** with a **Vault password** of at least 12 characters, not the one you use for the console.
+2. **Keep your recovery code.** It is shown only once. Write it down somewhere away from the computer.
+3. **Add** a credential. Its card has buttons to open the site, copy the username or the password, show the password, edit
+   and delete.
+
+- The vault locks after 10 minutes without using the console, when you reload the page, when you sign out and with **Lock**.
+- **Change password** asks for the current vault password and gives you a new recovery code; the old one stops working.
+- **I forgot the password** lets you in with the recovery code and a new password.
+- **If you lose both the vault password and the recovery code, nobody can recover your credentials.** You can only start over,
+  which deletes everything in the vault.
+- Changing your console password does not change the vault's. Deleting an admin deletes their vault.
+- It works only with the console open over https ([section 3.3](#33-https-and-the-certificate)).
+
+Credentials are encrypted in your browser before they are sent (AES-256-GCM, with a key that comes from your vault password).
+The server and its backups only hold the encrypted text. This does not protect you on a computer with malware, nor if someone
+who controls the server changes the console it serves.
 
 ---
 
@@ -430,6 +453,39 @@ In version 0.1.86 the rooms were groups. When the server updates, the map keeps 
 0.1.86 created stay too, because they may have programs or permissions: delete the building's group in **PCs** if you do
 not use it, and the map does not change.
 
+### 8.4 Inventory
+
+**Inventory** in the left menu keeps what the school has and lets you check it in tables of your own. Everyone who can see PCs
+can look at it. Changing it needs the *Manage groups* right over every PC, like drawing the map.
+
+**Devices**
+
+- The same list as the devices of the map ([section 8.3](#83-map-of-the-buildings)), with PCs and laptops without an agent,
+  tablets, keyboards and mice too. **Own types** adds yours, for example *Microphone*.
+- **Add a device** enters one, or several alike at once. PCs with an agent show up by themselves.
+- Each one says where it is, or **Free**. Search by name, serial number or place, or tick **Only free**.
+
+**Tables**
+
+1. **New table**: give it a name, for example *Classrooms*.
+2. **Add column**: give it a name and choose what it holds.
+   - **Options**: your own list, each with a colour. Start from *Good / Fair / Bad*, *OK / Damaged / Missing* or
+     *Ethernet / Wi-Fi / No network*, or write yours.
+   - **Yes or no**.
+   - **Device**: one from the list, of the types you tick.
+   - **Text**.
+
+   **Initial value** is what new rows start with, for example *OK*.
+3. **Add rows**: tick rooms of the map, or write names, one per line.
+
+- Change a value in its cell; it is saved at once. Click the name of a column or a row to rename, move or delete it. On a phone
+  each row is a card, and the columns are changed from **Columns**.
+- Click a device cell to choose one. **Put here** takes a free unit of that model. If none is left, **Add another** enters a new
+  one. The arrow lists every unit and where it is; **Bring here** takes it from there.
+- A device is in one cell only. In a row that is a room of the map, the table and the map always agree: putting a device in the
+  cell moves it to that room, emptying the cell leaves it free, and moving it on the map empties the cell.
+- Deleting a table, a column or a row deletes its values, which cannot be recovered. The devices stay.
+
 ---
 
 ## 9. Protection and restore
@@ -532,6 +588,7 @@ Each command opens the **Results** panel. It shows, per PC: **Queued**, **Sent**
 - **Retry on the {n} PCs that failed** sends the same command again, only to the PCs where it failed or that never got
   it. It is not offered for scripts, nor for changes of name, IP address or disk.
 - A script's results show their first line. **Show output** shows everything a script or command printed.
+- A restart is **Succeeded** only once Windows has started again, and **Failed** if Windows refuses it (needs agent 0.1.89).
 - **Export** saves the results; **Download zip** downloads collected files.
 - The panel keeps every command sent from the PCs page: the newest is open, older ones are folded and still update.
   **Remove {name} from the list** removes one. The list is lost when you reload or close the page.
@@ -1621,6 +1678,8 @@ netguardian-agent run --data-dir C:\temp\agent --dry-run --simulate-uwf
 | No Telegram alerts | **Send a test**; check the server reaches `api.telegram.org` and the last error shown |
 | Agents stay on an old version | **Settings > Agent updates**; under the write filter they wait for maintenance |
 | The console says **Reconnecting…** | The server is restarting or unreachable; it reconnects by itself |
+| **Credentials** asks for a secure connection | Open the console over https ([3.3](#33-https-and-the-certificate)) |
+| Vault password forgotten | Use the recovery code ([6.5](#65-credentials)); without it the vault cannot be opened |
 | Something else | Create a diagnostic code for support ([23.8](#238-diagnostic-access)) |
 
 Server log: `C:\ProgramData\AnyGuardian\NetGuardian\Server\logs\server-<date>.log`. Agent errors show in each PC's
@@ -1640,6 +1699,8 @@ Server log: `C:\ProgramData\AnyGuardian\NetGuardian\Server\logs\server-<date>.lo
 - **The Log** keeps who did what. The terminal's contents and votes in anonymous polls are never recorded.
 - **What leaves the school**: only Telegram alerts (PC and administrator account names), update checks, and what you
   share with support through a diagnostic code.
+- **Credentials** are encrypted in the browser with each admin's vault password ([section 6.5](#65-credentials)): neither the server
+  nor a backup can read them.
 - **Backups** contain the database and the server key: keep them somewhere safe.
 - **Students** should use standard accounts; protection and restrictions do not stop a local administrator.
 
@@ -1710,5 +1771,6 @@ agent running so the PC stays in the console; the next restart goes back to norm
 | Restart pending alert (counts from the server's 0.1.74 on) | 0.1.71 |
 | Partitions | 0.1.79 |
 | Night updates and shutdown, start-up times, end time of the internet cut | 0.1.85 |
+| A restart shown as done only once Windows has started again | 0.1.89 |
 
 Agents update themselves from the server ([section 23.3](#233-agent-updates)).
