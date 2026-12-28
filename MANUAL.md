@@ -36,7 +36,7 @@ at the top right of the console.
 18. [PC settings, restrictions and timetable blocks](#18-pc-settings-restrictions-and-timetable-blocks)
 19. [Monitoring: dashboard, details, health and history](#19-monitoring-dashboard-details-health-and-history)
 20. [Exporting data](#20-exporting-data)
-21. [Activity and Log](#21-activity-and-log)
+21. [History: commands and log](#21-history-commands-and-log)
 22. [Admins and permissions](#22-admins-and-permissions)
 23. [Settings](#23-settings)
 24. [Telegram alerts](#24-telegram-alerts)
@@ -219,7 +219,7 @@ The sign-in page also offers:
 
 ### 6.1 Layout
 
-- **Left menu**: **PCs**, **Dashboard**, **Map**, **Activity**, **Programs**, **Maintenance**, **Inventory**, **Log**, **UniFi** and **MikroTik** (when set up), **Credentials**, and at the
+- **Left menu**: **PCs**, **Dashboard**, **Map**, **Programs**, **Maintenance**, **Inventory**, **Timetables**, **UniFi** and **MikroTik** (when set up), **Credentials**, and at the
   bottom **Admins** and **Settings**, each an icon with its name under it. On a phone the menu is a bar at the bottom
   with the first four; the others open from **More**.
 - **Header**: the school's name and logo, **Search PCs** (by name, IP or user), **ES / EN**, the light/dark button and
@@ -289,11 +289,15 @@ vault of their own, and only they can open it: not even the owner sees another a
 
 1. **Create your vault** with a **Vault password** of at least 12 characters, not the one you use for the console.
 2. **Keep your recovery code.** It is shown only once. Write it down somewhere away from the computer.
-3. **Add** a credential. Its card has buttons to open the site, copy the username or the password, show the password, edit
-   and delete.
+3. **Add** a credential. The site is optional: with one, the card shows the site's icon and its name opens it. Buttons copy the
+   username or the password and show the password. **…** has **Edit** and **Delete**.
+4. **Put them in groups**, if you like. In a card's **…**, **Move to group** lists your groups and **New group…** makes one;
+   **Remove from “…”** takes the credential out. **Group** in **Add** and **Edit** does the same. The list is split under each
+   group's name, with **No group** last. A credential is in one group at most, and a group with nothing in it disappears.
+   The names of the groups are encrypted too.
 
 - The vault locks after 10 minutes without using the console, when you reload the page, when you sign out and with **Lock**.
-- **Change password** asks for the current vault password and gives you a new recovery code; the old one stops working.
+- **Change password**, in the **…** beside **Add**, asks for the current vault password and gives you a new recovery code; the old one stops working.
 - **I forgot the password** lets you in with the recovery code and a new password.
 - **If you lose both the vault password and the recovery code, nobody can recover your credentials.** You can only start over,
   which deletes everything in the vault.
@@ -302,7 +306,8 @@ vault of their own, and only they can open it: not even the owner sees another a
 
 Credentials are encrypted in your browser before they are sent (AES-256-GCM, with a key that comes from your vault password).
 The server and its backups only hold the encrypted text. This does not protect you on a computer with malware, nor if someone
-who controls the server changes the console it serves.
+who controls the server changes the console it serves. The icons are asked from each site by your browser when the vault is open:
+the NetGuardian server does not learn which sites you keep, but each of those sites sees that your browser asked for its icon.
 
 ---
 
@@ -453,7 +458,33 @@ In version 0.1.86 the rooms were groups. When the server updates, the map keeps 
 0.1.86 created stay too, because they may have programs or permissions: delete the building's group in **PCs** if you do
 not use it, and the map does not change.
 
-### 8.4 Inventory
+**Which rooms are taken**
+
+**Occupancy**, above the plan, changes what the map tells: each room says whether it is **Taken**, by whom and until when, or
+**Free**, from the [timetables](#86-timetables) whose rows are those rooms. Choose the **Day** and the **Time**; **Now** goes back to this
+moment. Press a room for its whole day. A room in no timetable says **No timetable**.
+
+### 8.4 Map of the network
+
+**Map → Network** shows how the network is connected: what each device is, its IP and what it is connected to. The drawing arranges
+itself. Drawing it needs the *Manage groups* right over every PC; an admin of some groups sees only their own PCs on it.
+
+1. **Add device → Type it**: start with the router, then the switches **Connected to** it. The name, the type, the IP, the
+   connection (cable, fibre or Wi-Fi) and the port are yours to write.
+2. **Add device → PCs and inventory**: tick PCs with an agent and devices of the inventory; search a room to tick all of it.
+   A PC takes its name, IP and whether it is on from its agent.
+3. **Add detected** (with UniFi or MikroTik set up, and the right to see them): what they see and is not on the map. UniFi says
+   what each device is connected to; the MikroTik only knows the addresses. The rest of what they see may be people's phones, so it
+   comes unticked. Nothing is added on its own.
+
+- Four or more equal devices on the same switch are drawn as one, for example *24 PCs · 20 on*. Click it to see each.
+- Click a device to change it, to connect something to it or to remove it from the map. What was connected to a removed one goes to
+  **Not connected**.
+- **List by IP** has every device in order of address, with search. The same IP on two devices is marked; PCs that are off
+  do not count, since their address may have been given to another.
+- Each device is connected to one other. A second cable between two switches cannot be drawn.
+
+### 8.5 Inventory
 
 **Inventory** in the left menu keeps what the school has and lets you check it in tables of your own. Everyone who can see PCs
 can look at it. Changing it needs the *Manage groups* right over every PC, like drawing the map.
@@ -467,24 +498,54 @@ can look at it. Changing it needs the *Manage groups* right over every PC, like 
 
 **Tables**
 
-1. **New table**: give it a name, for example *Classrooms*.
-2. **Add column**: give it a name and choose what it holds.
-   - **Options**: your own list, each with a colour. Start from *Good / Fair / Bad*, *OK / Damaged / Missing* or
+Each table is a tab with its own name, columns and rows: *Classrooms*, *IT*, *Teachers*… **Edit tab**, in the **…** menu, renames or
+deletes the one you are on.
+
+1. **New tab**: give it a name, for example *Classrooms*.
+2. **Add column**: give it a name and choose the **Column type**.
+   - **List**: your own values, each with a colour. Start from *Good / Fair / Bad*, *OK / Damaged / Missing* or
      *Ethernet / Wi-Fi / No network*, or write yours.
    - **Yes or no**.
    - **Device**: one from the list, of the types you tick.
    - **Text**.
 
-   **Initial value** is what new rows start with, for example *OK*.
-3. **Add rows**: tick rooms of the map, or write names, one per line.
+   **Default value** is what new rows start with, for example *OK*.
+3. **Add rows**: tick rooms of the map, or write names, one per line. **Numbered** adds many at once: with *INF01* and 20 you get
+   *INF01* to *INF20*, skipping names already there. **With the data of** copies another row: its values, except the issues, and
+   one more unit of each model it has. It takes the free units first and enters new ones if there are not enough. A PC with an
+   agent is not copied: each row gets the one with its same name, if that PC is not placed yet. **Duplicate with numbered
+   names**, in a row's own window, does the same from that row.
 
-- Change a value in its cell; it is saved at once. Click the name of a column or a row to rename, move or delete it. On a phone
-  each row is a card, and the columns are changed from **Columns**.
-- Click a device cell to choose one. **Put here** takes a free unit of that model. If none is left, **Add another** enters a new
+- Change a value in its cell; it is saved at once. Click the name of a column or a row to rename, move or delete it.
+- **Order and size**: drag a column or a row by the dots beside its name, or press the arrow keys on them. Drag the right edge of a
+  column to change its width and the bottom edge of a row's name to change its height; double-click the edge to fit the content.
+  In a taller row, long texts use several lines. Order and sizes are saved with the table, for everyone.
+- Values in amber or red count as issues: they stand out, and **Only issues** shows only the rows that have one.
+- **Export to Excel** saves the table as you see it, all its rows included. In **Devices** it saves the list with its filters.
+- On a phone each row is a card with its issues: tap it to see and change the rest. The columns are in the **…** menu.
+- Click a device cell to choose one. **Assign** takes a free unit of that model. If none is left, **Add a unit** enters a new
   one. The arrow lists every unit and where it is; **Bring here** takes it from there.
 - A device is in one cell only. In a row that is a room of the map, the table and the map always agree: putting a device in the
   cell moves it to that room, emptying the cell leaves it free, and moving it on the map empties the cell.
-- Deleting a table, a column or a row deletes its values, which cannot be recovered. The devices stay.
+- Deleting a tab, a column or a row deletes its values, which cannot be recovered. The devices stay.
+
+### 8.6 Timetables
+
+**Timetables** in the left menu holds the ones your school needs: breaks and lunch of each year group, or who has booked the
+computer room, the laboratory or the library. Everyone who can see PCs can look; changing them needs the *Manage groups* right. They
+only inform: they do not turn on, lock or restart any PC.
+
+1. **New timetable**: a name and its rows, one per line (year groups, rooms). For rooms, tick **Prevent bookings at the same
+   time**: a second booking of the same hour is refused, and the console says who has it.
+2. **Add**, or click an empty hour: what, who (optional), from and to, in one or several rows at once, on **One day** or
+   **Every week** on the weekdays you choose, until a date if you like.
+
+- **Day** has every row across the hours; **Week**, one row across the days. A red line marks the time now, and above it the
+  console says what is on now and what comes next.
+- Click an entry of a series to change or delete **Only this day** or the **Whole series**. **Duplicate** starts another like it.
+- **…** → **Edit timetable** renames it, and adds, orders or removes its rows.
+- **Rooms of the map**: a row can be a room of the buildings' map. Tick them in **Add rooms of the map**, or choose one in **Room on
+  the map**, under each row. The row takes the room's name, and the map shows whether the room is taken ([section 8.3](#83-map-of-the-buildings)).
 
 ---
 
@@ -1176,18 +1237,16 @@ Rules by days and hours, in the school's time zone. Each rule has:
 
 ### 19.1 Dashboard
 
-**Dashboard** puts what needs you first:
+**Dashboard** has on one page how the PCs are, what needs you and what happened:
 
 - four figures: **Online** (of all PCs), **In use** (someone signed in, and how many are busy), **Protected** and
   **With problems** (PCs with at least one problem below). Online and Protected open the list with that filter;
-- **Needs attention**: one line per kind of problem (failing disk, health warning, failed restore, failed Windows
-  update, unprotected, restart pending, settings not applied, low disk), with how many PCs, what to do, and the PCs'
-  names (greyed when off). **View** opens the list with that filter;
+- **Needs attention**: one line per kind of problem, the most serious first: repeated wrong passwords (one line per PC, with
+  how many times), failing disk, failed restore, unprotected, low disk, commands that failed in the last 24 hours, failed
+  Windows update, health warning, restart pending, settings not applied. Each says how many PCs and what to do. Click it for
+  the PCs' names; **View** opens the list with that filter, or the commands that failed;
 - **Groups**: how many PCs of each group are online; a click opens the group;
-- **Last 24 hours**: failed commands, then serious events (blue screens, malware, sudden shutdowns, high CPU
-  temperature, failed restores, hardware changes, wrong administrator passwords and others).
-
-Alerts at the top show repeated wrong passwords and PCs with little free disk.
+- **History**: the **Log** or the **Commands** sent to the PCs ([section 21](#21-history-commands-and-log)).
 
 ### 19.2 PC details
 
@@ -1240,16 +1299,20 @@ permission.
 
 ---
 
-## 21. Activity and Log
+## 21. History: commands and log
 
-- **Activity**: the last 200 commands sent to PCs, grouped by day, each with its icon, who sent it (**Automatic** when
+Both are in **Dashboard**, under **History**, grouped by day. **Filters** opens what can be filtered and says how many filters
+are on. Links kept to the old pages **Activity** and **Log** still work.
+
+- **Commands**: the last 200 commands sent to PCs, each with its icon, who sent it (**Automatic** when
   no one did), to which PC or how many, when, and how it went (done, failed, waiting, expired). The same command sent
   several times in a row shows once with **×N**. Filter by kind (**Power**, **Classroom**, **Protection**,
   **Maintenance**, **Files**, **Remote**), **Only with failures** and, with several admins, by admin. Figures at the
   top: today, running, with failures. Click one to see its results.
-- **Log**: everything that happens in the console and on the PCs, grouped by day. Filter by **Source** (**Admins**,
+- **Log**: everything that happens in the console and on the PCs. Filter by **Source** (**Admins**,
   **PCs**, **Server**, **Tasks**), **Only important** (the serious events, marked in red or amber), search, **Load
   more** and **Export CSV**. The same event repeated in a row shows once with **N times**; click it to see each one.
+  **See results** opens the results of the command an event is about.
 
 The Log records, among others: sign-ins and failed sign-ins, every command, settings changes, group and admin
 changes, PCs enrolled or cloned, PCs turned on and off, sudden shutdowns, blue screens, wrong Windows passwords,
