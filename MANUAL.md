@@ -462,8 +462,12 @@ not use it, and the map does not change.
 **Which rooms are taken**
 
 **Occupancy**, above the plan, changes what the map tells: each room says whether it is **Taken**, by whom and until when, or
-**Free**, from the [timetables](#86-timetables) whose rows are those rooms. Choose the **Day** and the **Time**; **Now** goes back to this
-moment. Press a room for its whole day. A room in no timetable says **No timetable**.
+**Free**, from the [timetables](#86-timetables) whose rows are those rooms. A room in no timetable says **No timetable**.
+
+Under the plan is the line of the day. Drag along it, or press an hour, and the rooms change as you move; with the keyboard, the
+arrows move five minutes and Page Up and Page Down an hour. The taller the bar, the more rooms are taken at that hour. The two arrows by the time
+jump to the previous or next change. Choose the day in the week below it, or with the date box; **Now** goes back to this moment. Press a
+room for its whole day: on a computer the line then shows only that room.
 
 ### 8.4 Map of the network
 
@@ -567,7 +571,9 @@ deletes the one you are on.
    - **Text**.
 
    **Default value** is what new rows start with, for example *OK*.
-4. **Add rows**: tick rooms of the map, or write names, one per line. **Numbered** adds many at once: with *INF01* and 20 you get
+4. **Add rows**: tick rooms of the map, or write names, one per line. The number beside a ticked room is how many rows it gets: a
+   room with several PCs takes one row per PC. They show as *Room 1 (1)*, *Room 1 (2)*… and more can be added later, here or with
+   **Add more rows of this room** in a row's own window; they go behind the ones it has. **Numbered** adds many at once: with *INF01* and 20 you get
    *INF01* to *INF20*, skipping names already there. **With the data of** copies another row: its values, except the issues, and
    one more unit of each model it has. It takes the free units first and enters new ones if there are not enough. A PC with an
    agent is not copied: each row gets the one with its same name, if that PC is not placed yet. **Duplicate with numbered
@@ -594,12 +600,20 @@ only inform: they do not turn on, lock or restart any PC.
 
 1. **New timetable**: a name and its rows, one per line (year groups, rooms). For rooms, tick **Prevent bookings at the same
    time**: a second booking of the same hour is refused, and the console says who has it.
-2. **Add**, or click an empty hour: what, who (optional), from and to, in one or several rows at once, on **One day** or
-   **Every week** on the weekdays you choose, until a date if you like.
+2. **Add**, or click an empty hour: what, who (optional), from and to, on **One day** or **Every week** on the weekdays you choose,
+   until a date if you like.
+   - **In which rows**: **All** is for every row, and also for those you add to the timetable later; **Only some**, for the ones you tick.
+     Clicking an empty hour of a timetable that prevents bookings at the same time starts with that row only.
+   - **At those hours it is**: **Taken**, or **Free** for a break. A free entry wins: the map shows the room as free at those hours even in the
+     middle of a lesson, and it can be entered over a booking. It is drawn paler, with a dashed edge.
 
+- **All**, the first tab when there are several timetables, has them all for one day, one row per timetable. What several of its rows have
+  alike shows once, with their names. Click a timetable's name or an entry to open that day of the timetable, row by row, and change it there.
 - **Day** has every row across the hours; **Week**, one row across the days. A red line marks the time now, and above it the
   console says what is on now and what comes next.
 - Click an entry of a series to change or delete **Only this day** or the **Whole series**. **Duplicate** starts another like it.
+- One made for **All** changes or is deleted in every row that has it. Choose **Only in …** to do it in that row alone: from then on it no
+  longer changes with the others.
 - **…** → **Edit timetable** renames it, and adds, orders or removes its rows.
 - **Rooms of the map**: a row can be a room of the buildings' map. Tick them in **Add rooms of the map**, or choose one in **Room on
   the map**, under each row. The row takes the room's name, and the map shows whether the room is taken ([section 8.3](#83-map-of-the-buildings)).
@@ -1322,9 +1336,9 @@ Rules by days and hours, in the school's time zone. Each rule has:
 **Dashboard** has on one page how the PCs are, what needs you and what happened:
 
 - four figures: **Online** (of all PCs), **In use** (someone signed in, and how many are busy), **Protected** and
-  **With problems** (PCs with at least one problem below). Online and Protected open the list with that filter;
+  **With problems** (PCs with at least one problem below; being unprotected is not one). Online and Protected open the list with that filter;
 - **Needs attention**: one line per kind of problem, the most serious first: repeated wrong passwords (one line per PC, with
-  how many times), failing disk, failed restore, unprotected, low disk, commands that failed in the last 24 hours, failed
+  how many times), failing disk, failed restore, low disk, commands that failed in the last 24 hours, failed
   Windows update, health warning, restart pending, settings not applied. Each says how many PCs and what to do. Click it for
   the PCs' names; **View** opens the list with that filter, or the commands that failed;
 - **Groups**: how many PCs of each group are online; a click opens the group;

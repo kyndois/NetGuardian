@@ -32,7 +32,7 @@ console in a browser. It needs an activation code, and its licence sets how many
   who answers, and what UniFi or MikroTik detect, each with its type.
 - Every switch and router drawn with its ports: who is on each, and which one it is by unplugging its cable. Their settings page and your
   sign-ins, one click away.
-- Timetables: breaks and lunch of each year group, and bookings of the computer room or the library without clashes; the map shows which rooms are taken at any hour.
+- Timetables: breaks and lunch of each year group, and bookings of the computer room or the library without clashes, for every row or only some, and all of them together on one page; a break leaves its room free, and the map shows which rooms are taken along the day.
 - What each room has besides PCs: monitors, projectors, printers and more, with their brand and model.
 - An inventory made your way: tables with your own columns (20 ready to switch on, or yours: options with colours, yes or no, text, real devices), a row per
   room, only the ones with issues if you like, where every device is, and all of it exported to Excel.
