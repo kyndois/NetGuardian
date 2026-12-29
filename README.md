@@ -28,13 +28,13 @@ console in a browser. It needs an activation code, and its licence sets how many
 - See before the lesson how many PCs of the classroom are ready, and why the others are not; or get it by Telegram every
   morning.
 - A map of each building, drawn in the console, with its floors, classrooms and offices, and their state.
-- A map of the network that draws itself or that you place by hand over your buildings: what is connected to what, with every IP,
+- A map of the network that draws itself or that you place by hand over your buildings, with the devices of a rack together: what is connected to what, with every IP,
   who answers, and what UniFi or MikroTik detect, each with its type.
 - Every switch and router drawn with its ports: who is on each, and which one it is by unplugging its cable. Their settings page and your
   sign-ins, one click away.
 - Timetables: breaks and lunch of each year group, and bookings of the computer room or the library without clashes; the map shows which rooms are taken at any hour.
 - What each room has besides PCs: monitors, projectors, printers and more, with their brand and model.
-- An inventory made your way: tables with your own columns (options with colours, yes or no, text, real devices), a row per
+- An inventory made your way: tables with your own columns (20 ready to switch on, or yours: options with colours, yes or no, text, real devices), a row per
   room, only the ones with issues if you like, where every device is, and all of it exported to Excel.
 - A map of each classroom, with every PC in its place.
 - Send files to the PCs and collect students' work as one zip per PC, with a warning when a folder was empty, a file open or the
@@ -67,7 +67,7 @@ console in a browser. It needs an activation code, and its licence sets how many
 - History of starts, shutdowns, wrong passwords and blue screens; CSV exports for inventories and reports.
 - Telegram alerts: blue screens, power cuts, malware, Defender off or out of date, failing disks, hardware changes,
   high temperature, restarts pending for days, wrong administrator passwords and more.
-- An intervention log per PC, and the devices whose driver has a problem.
+- A register of repairs of PCs and devices, with cause, material and cost, an intervention log per PC, and the devices whose driver has a problem.
 - A full log of what every admin did.
 
 **Built for schools**
@@ -75,7 +75,8 @@ console in a browser. It needs an activation code, and its licence sets how many
 - A vault for each admin's passwords and links, encrypted in the browser: in groups if you like; nobody else can open it, not even the owner.
 - Groups by lab or building, and PC types that keep staff PCs out of reach.
 - Clone a lab from one model PC: clones join by themselves in the right group.
-- Signed commands, https, daily backups, and signed automatic updates for the server and the agents.
+- Full backups, daily or as one encrypted file to keep anywhere, restored from the console, also on a new server.
+- Signed commands, https, and signed automatic updates for the server and the agents.
 - The school's own name, logo, colours and language (English or Spanish).
 - Optional UniFi (access points and WiFis) and MikroTik (interfaces, DHCP, firewall) pages.
 - AnyGuardian licences in **Settings → Licences**: DeskGuardian and BootGuardian pair with the server, and each

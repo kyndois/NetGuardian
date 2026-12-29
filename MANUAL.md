@@ -219,11 +219,12 @@ The sign-in page also offers:
 
 ### 6.1 Layout
 
-- **Left menu**: **PCs**, **Dashboard**, **Map**, **Programs**, **Maintenance**, **Inventory**, **Timetables**, **UniFi** and **MikroTik** (when set up), **Credentials**, and at the
+- **Left menu**: **PCs**, **Dashboard**, **Map**, **Programs**, **Maintenance**, **Inventory**, **Timetables**, **Tablets**, **UniFi** and **MikroTik** (when set up), **Credentials**, and at the
   bottom **Admins** and **Settings**, each an icon with its name under it. On a phone the menu is a bar at the bottom
-  with the first four; the others open from **More**.
+  with the first four; the others open from **More**, with the language and **Sign out**. Menus come up from the bottom of the screen;
+  the long ones open part by part.
 - **Header**: the school's name and logo, **Search PCs** (by name, IP or user), **ES / EN**, the light/dark button and
-  **Sign out**.
+  **Sign out**. On a phone the box is in **PCs**; elsewhere, the magnifying glass takes you there.
 - **Status bar** (bottom): total PCs, how many are online, **Live** (or **Reconnecting…** if the connection to the
   server dropped) and your name.
 
@@ -275,8 +276,8 @@ The arrow at the end of each row opens the PC's details ([section 19.2](#192-pc-
 
 Tick the box of each PC, or the header box for all those shown. Shift+click ticks a range. The **selection bar** is
 always along the bottom: grey while nothing is selected, and with each button in its colour once PCs are ticked
-([section 10](#10-working-with-selected-pcs)). On a phone the bar shows only the buttons: swipe it sideways to reach
-the rest.
+([section 10](#10-working-with-selected-pcs)). On a phone the bar says which PCs are chosen over the
+buttons that fit; the rest are in **More**, part by part. Each PC of the list has a **…** button with its menu and its details.
 
 **Right-click** a PC (or the **…** button on a thumbnail) for its own menu: **View screen**, **Remote control**,
 **PC details**, **History**, **Pending actions**, **Health report**, **Move to group**, **PC type**,
@@ -491,7 +492,7 @@ itself. Drawing it needs the *Manage groups* right over every PC; an admin of so
 - **Several at once**: tick them in **Not connected** or in **List by IP** (a search and then the box at the top ticks all it found),
   choose **Connect to** and press **Connect**. In **Add detected** you can also choose where to connect those whose connection is not
   known.
-- Four or more equal devices on the same switch are drawn as one icon with how many there are. Its details say, for example, *24 PCs · 20 on*. Click it to see each.
+- Four or more equal devices on the same switch are drawn as one icon with how many there are; routers, firewalls, switches and servers never are. Its details say, for example, *24 PCs · 20 on*. Click it to see each.
 - Click a device to change it, to connect something to it or to remove it from the map. What was connected to a removed one goes to
   **Not connected**.
 - The drawing shows each device as the icon of what it is. With the mouse on one, its name and IP unfold under it, and fold again 3 seconds
@@ -501,7 +502,13 @@ itself. Drawing it needs the *Manage groups* right over every PC; an admin of so
   with it until you place it apart. **Add building** offers those of **Buildings** ([section 8.3](#83-map-of-the-buildings)), with their name, and
   **Another building** adds one that is only here. They are drawn behind: drag them, and drag their corner to resize them. With the
   keyboard, the arrows move and Shift + arrows resize. **Undo** goes back a step and **Arrange by itself** forgets where the devices were put.
-  Nobody else sees it until you press **Save**. A phone shows the network as a list, without places or buildings.
+  Nobody else sees it until you press **Save**. A phone shows the network as a list, without places, buildings or racks.
+- **Racks**, for two or more devices at the same point. In **Place by hand**, drop one device on another, choose **Join** and give the rack a
+  name. A rack is folded into one icon, with how many devices it holds and how many do not answer, and the lines of all of them as its own. Press it to
+  open it, and its name to fold it again; each browser remembers which ones you left open. Open, the devices are stacked in one frame, each with its name, its IP, whether it answers and its own cables. Drop another device on the rack to add it;
+  drag one up or down to change the order, or out of the frame to take it out. The frame moves as one. Without dragging: press a device and
+  use **Put in a rack with** or **Take out of the rack**; press the rack to change its name, to **Unfold** or **Fold** it, or to **Separate the devices**. A rack only
+  changes the drawing: connections, ports and cards stay as they are. **Arrange by itself** leaves the racks where they are.
 - **Open its settings**, on the card of a router, a firewall, a switch or an access point, opens its own page in another tab: the one written in
   **Settings page**, or else the one of its IP. It is opened by your browser, so your computer must reach that network.
 - **Number of ports**, on the card of a switch, a router or a firewall. **Inspect ports** then draws it with its ports: which are taken,
@@ -545,7 +552,14 @@ Each table is a tab with its own name, columns and rows: *Classrooms*, *IT*, *Te
 deletes the one you are on.
 
 1. **New tab**: give it a name, for example *Classrooms*.
-2. **Add column**: give it a name and choose the **Column type**.
+2. **Columns**: tick the predefined ones you want in this tab. There are 20 to start with (computer, keyboard, mouse, touch,
+   audio, network, monitor, video connection, lighting…), with Spanish names you can change. Unticking one hides it and keeps its
+   values for when you tick it again. **New predefined column** makes another; the pencil changes or deletes one.
+   - A change to a predefined column counts in every tab that uses it.
+   - Deleting it leaves it, with its values, as a column of its own in the tabs where it is on. Where it is off, the values it
+     kept are deleted and cannot be recovered.
+3. **Add column**, for one of this tab only: give it a name and choose the **Column type**. **Save as a predefined column** also
+   puts it with the others. Column names are always in capitals.
    - **List**: your own values, each with a colour. Start from *Good / Fair / Bad*, *OK / Damaged / Missing* or
      *Ethernet / Wi-Fi / No network*, or write yours.
    - **Yes or no**.
@@ -553,7 +567,7 @@ deletes the one you are on.
    - **Text**.
 
    **Default value** is what new rows start with, for example *OK*.
-3. **Add rows**: tick rooms of the map, or write names, one per line. **Numbered** adds many at once: with *INF01* and 20 you get
+4. **Add rows**: tick rooms of the map, or write names, one per line. **Numbered** adds many at once: with *INF01* and 20 you get
    *INF01* to *INF20*, skipping names already there. **With the data of** copies another row: its values, except the issues, and
    one more unit of each model it has. It takes the free units first and enters new ones if there are not enough. A PC with an
    agent is not copied: each row gets the one with its same name, if that PC is not placed yet. **Duplicate with numbered
@@ -565,7 +579,7 @@ deletes the one you are on.
   In a taller row, long texts use several lines. Order and sizes are saved with the table, for everyone.
 - Values in amber or red count as issues: they stand out, and **Only issues** shows only the rows that have one.
 - **Export to Excel** saves the table as you see it, all its rows included. In **Devices** it saves the list with its filters.
-- On a phone each row is a card with its issues: tap it to see and change the rest. The columns are in the **…** menu.
+- On a phone each row is a card with its issues: tap it to see and change the rest. The columns, a new tab and the export are in the **…** menu.
 - Click a device cell to choose one. **Assign** takes a free unit of that model. If none is left, **Add a unit** enters a new
   one. The arrow lists every unit and where it is; **Bring here** takes it from there.
 - A device is in one cell only. In a row that is a room of the map, the table and the map always agree: putting a device in the
@@ -790,7 +804,7 @@ asks the PCs for the last part and keeps the summary.
 On the PCs page, open a group and press **Is it ready?**. It counts the group's PCs, each one once, and names those that
 are not ready with the reason:
 
-- **With a problem**: an open fault ([section 17.11](#1711-faults-night-maintenance-failures-and-start-up)), a failing disk, or a
+- **With a problem**: an open fault ([section 17.11](#1711-faults-repairs-night-maintenance-failures-and-start-up)), a failing disk, or a
   program of the group's list missing or old ([section 16.3](#163-programs-of-each-group));
 - **Off** (or not connected), **Busy** (restarting, restoring or updating) and **No data** (its programs are not known yet).
 
@@ -949,8 +963,9 @@ restore, like everything else.
 
 ### 15.2 Collect files
 
-**Files > Collect files** zips that folder on each PC and uploads it: one zip per PC in **Results** (**Download zip**).
-If the server has a collection folder set, it also unpacks them there: one folder per collection (date and time) and
+**Files > Collect files** zips the folder where the students leave their work (the same one, or another you choose) on each PC
+and uploads it: one zip per PC in **Results** (**Download zip**).
+If a folder for collected files is set, on the server or on the network, it also unpacks them there: one folder per collection (date and time) and
 one folder per PC inside. Zips are kept 30 days. Collect before shutting down or restoring the PCs.
 
 **Expected file types (optional)**, for example `docx, pdf`, tells you when a PC has none. Everything is collected anyway.
@@ -967,10 +982,20 @@ Ask the students to save and close, and collect again. Before **Restore**, **Res
 names the protected PCs whose work of the last day was not collected, or not well. NetGuardian looks only at names, sizes and whether
 a file is the one handed out: it cannot tell whether the work is right.
 
-### 15.3 File settings
+### 15.3 File folders
 
-**Files > Settings** shows the **Folder on the PCs** and where collected files are saved on the server. They are
-changed in the server's `config.inf` (`[Aula]` section, see [section 27](#27-server-administration)).
+**Settings > File folders**, or **Files > Settings** with PCs selected. The owner changes them; the others see them.
+A change counts as soon as it is saved, without restarting the server. They are the same on every PC.
+
+- **Send to (folder on the PCs)**, for example `C:\Handouts`. It is created when sending if it is not there. For the
+  desktop of every user: `C:\Users\Public\Desktop\Clase`.
+- **Collect from (folder on the PCs)**, for example `D:\Work`. It must exist on the PCs. Empty: the same one files are sent to.
+- **Save collected files in (server or network)**: a folder of the server (`D:\Collected`) or a network one
+  (`\\server\folder`), with the user and password of an account that can write in it. Network drive letters (`Z:`) and
+  personal folders, such as your Desktop, do not work: the server's service cannot see them. Empty: only the zips.
+
+On saving, the server tries to write in that last folder; if it cannot, it says why and saves nothing. The password is
+kept in the server's `config.inf`, readable only by its administrators, and is never shown in the console.
 
 ---
 
@@ -1208,15 +1233,29 @@ repair expires after 24 hours.
 - *Not applicable* after a repair: the PC is not in the state that repair is for (for example, Convert the disk to
   GPT on a disk that is already GPT). Its summary says why. Nothing was changed.
 
-### 17.11 Faults, night maintenance, failures and start-up
+### 17.11 Faults, repairs, night maintenance, failures and start-up
 
-The **Maintenance** page (left menu) has five tabs.
+The **Maintenance** page (left menu) has six tabs.
 
 **Faults.** Each PC carries a label with a QR code; whoever sees a fault scans it with a phone and describes it, without a
 password. The owner turns it on with **Accept faults**. **QR labels** prints them: open the console with the server's name
 or IP first, because the labels carry that address and the phone must be able to reach it. The page a label opens shows
 only the PC's name and what is already reported. **Close fault** takes a note, which can also go to the PC's
-**Interventions**. **Change code** makes an old label stop working.
+**Interventions**. **New repair** starts one with that PC and what was reported. **Change code** makes an old label stop working.
+
+**Repairs.** A register of what broke and what was done. **New repair**: choose one or several PCs or devices of the inventory
+(search by name, room, model or serial number) and say what is wrong. Then, when you know it:
+
+- **State**: pending, being repaired, waiting for material or finished, with its dates;
+- **Cause**: hardware, software, network or cabling, knock or misuse, or other;
+- **What was done**, as many as needed: material bought, a part changed, a part taken out, the machine withdrawn, reinstalled or set
+  up, fixed by a company;
+- **Material**, **Cost** and **Details**.
+
+The PC's details and the device's card in the inventory show their own repairs, and can start one there. **Export to Excel** saves the
+list you see. A repair stays when its PC or device is deleted, with the name it had. Whoever sees one of its PCs or devices sees it; to
+change it you must see all its PCs; each admin deletes their own, the owner deletes any. It does not move or delete
+anything: a withdrawn machine is taken out of the inventory by hand.
 
 **At night.** **Add maintenance** gives a group its nights and hours (1 to 14 hours) and what to do: **Turn on the PCs that
 are off**, **Update Windows**, **Bring the group's programs up to date** and, **When finished**, shut down none, the ones it
@@ -1307,6 +1346,7 @@ sections, each line with its own icon:
 - **DeskGuardian**: whether it is installed and running, and if passwordless access works;
 - **Devices with problems**: the devices whose driver has an error, with what the error means (as Device Manager
   shows it), from the PC's last report;
+- **Repairs**: the ones of this PC ([section 17.11](#1711-faults-repairs-night-maintenance-failures-and-start-up));
 - **Interventions**: your own notes about the PC, with a date (today by default): a disk replaced, more RAM, a
   reinstalled program. Anyone who can see the PC can add one; each admin deletes their own, the owner deletes any.
 
@@ -1428,9 +1468,17 @@ in **Addresses the console is reached by** (comma separated) and press **Make ce
 
 ### 23.5 Backups
 
-Every day the database and the server key are copied; the newest 14 are kept. **Back up now** makes one at once.
-Keep the backups on another disk or a network share (`CarpetaCopias` in `config.inf`). To bring one back, see
-[section 27.4](#274-restoring-a-backup).
+Owner only. A backup has everything NetGuardian needs to be itself again, on this computer or another: the database, the
+keys, the licences, the https certificate the PCs trust, the settings, the logo and the uploaded and collected files.
+
+- **Download backup**: all of it in one file (`.ngbackup`), encrypted with a password you choose, to keep wherever you like: a
+  USB stick, another computer, the cloud. Write the password down: without it nobody can open the backup.
+- **Automatic backups**: one every day, the newest 14 are kept. Choose their folder there: another disk or a network folder
+  (`\\server\folder`, with its user and password). On the server's own disk they would be lost with it. They are not encrypted:
+  use a folder only administrators can enter. **Make one now** makes one at once.
+- **Restore file** and **Restore**, beside each automatic backup: see [section 27.4](#274-restoring-a-backup).
+
+Not included: the network boot image (build it again), the logs, and the collected work saved in your own folder.
 
 ### 23.6 Licences
 
@@ -1475,6 +1523,25 @@ at once.
 ### 23.9 Tokens
 
 **Tokens…** creates and shows the install tokens ([section 7.1](#71-create-a-group-and-a-token)).
+
+### 23.10 Tablets (Samsung Knox)
+
+Owner only. Connects with **Samsung Knox Manage** to see its tablets and give them orders. Off until you turn it on: nothing of it
+shows in the menu and Samsung is not contacted. It was written from Samsung's published specification and has not been tried yet with a
+real Knox Manage: try it first with one tablet.
+
+It needs a Knox Manage licence (Knox Mobile Enrollment and Knox Configure do not give orders) and the server needs internet.
+
+1. In the Knox Manage console, **API Integration > Add API client**: give it an id and a secret.
+2. In **Settings > Tablets (Samsung Knox)** write the region (the start of your console's address, such as `eu01`), the tenant, the id
+   and the secret, tick **Turn on the "Tablets" page** and press **Test and save**. Nothing is saved if Knox does not accept them.
+
+Admins need the *Samsung Knox tablets* right. The **Tablets** page lists them with their model, serial number, user, state and last
+connection, and can **Lock** (with a message), **Unlock**, **Restart** and **Send notice** to several at once. Knox delivers each order when the
+tablet is connected. **Add to the inventory** enters the selected ones, so that they can be placed in rooms and have their repairs noted.
+
+Wiping a tablet or unenrolling it is not here on purpose: do it in the Knox Manage console. The secret is kept in the server's `config.inf`
+(`[Knox]` section) and is never shown.
 
 ---
 
@@ -1709,10 +1776,13 @@ sc start "NetGuardian Server"
 | Red | `Puerto` | http port (default 8080) |
 | Red | `PuertoHttps` | https port (default 8443) |
 | Red | `RedirigirHttps` | 1: http pages go to https; 0: no |
-| Aula | `CarpetaPCs` | Folder on the PCs for sending and collecting files |
-| Aula | `CarpetaRecogida` | Folder on the server for collected files (empty: zips only) |
+| Aula | `CarpetaPCs` | Folder on the PCs where files are sent |
+| Aula | `CarpetaPCsRecogida` | Folder on the PCs files are collected from (empty: the same as `CarpetaPCs`) |
+| Aula | `CarpetaRecogida` | Folder of the server or the network for collected files (empty: zips only) |
+| Aula | `UsuarioRecogida`, `ContrasenaRecogida` | Account for that network folder |
 | Seguridad | `ClaveRecuperacion` | Key for "Forgot your password?" (empty: not offered) |
-| Avanzado | `CarpetaCopias` | Folder for the daily backups (empty: the data folder) |
+| Avanzado | `CarpetaCopias` | Folder of the server or the network for the daily backups (empty: the data folder) |
+| Avanzado | `UsuarioCopias`, `ContrasenaCopias` | Account for that network folder |
 | Avanzado | `BaseDeDatos` | Your own Postgres (empty: the embedded database) |
 | Actualizaciones | `Automaticas` | 1: new versions install themselves; 0: the owner installs them |
 | Actualizaciones | `Hora` | Hour of the automatic install, 0-23 (default 3) |
@@ -1743,16 +1813,32 @@ Change it with ConfigGuardian rather than by hand.
 
 ### 27.4 Restoring a backup
 
+In **Settings > Backups**, press **Restore file** (a downloaded backup and its password) or **Restore** beside an automatic one.
+The server opens and checks it, and shows the school, the date and how many PCs and admins it has. Nothing changes until
+you press **Restore and restart**. It takes about a minute; then sign in with the users and passwords of the backup.
+
+- Whatever changed after the backup is gone from the console. PCs added later have to be enrolled again.
+- Orders that were waiting for a PC when the backup was made are not sent.
+- What was there before is kept in a `before-restore-<date>` folder of the server's data. Delete it when you no longer need it.
+- The name, logo and colours come back a few minutes later, and the server restarts once more.
+- A backup from a newer version is refused: update the server first.
+
+If the console does not open, as administrator:
+
 1. `sc stop "NetGuardian Server"`
-2. As administrator: `"C:\Program Files\NetGuardian Server\netguardian-server.exe" restore <backup folder>`
+2. `"C:\Program Files\NetGuardian Server\netguardian-server.exe" restore <folder of an automatic backup>`
 3. `sc start "NetGuardian Server"`
 
-The current database is not deleted: it is kept next to it. With your own Postgres, use `pg_dump` instead.
+With your own Postgres, use `pg_dump` instead.
 
 ### 27.5 Moving or rebuilding the server
 
-Install the same or a newer version on the new PC, restore the latest backup (it includes `secret.key`), and keep the
-same address (name or IP) and http port so the agents find it. If the address changes, reinstall the agent on the PCs.
+1. Turn the old server off, if it still works: there cannot be two at once.
+2. Install the same or a newer version on the new PC and give it the old one's address (name or IP), so that the agents find it.
+   If the address changes, reinstall the agent on the PCs.
+3. On that same PC open `http://localhost:8080`. On the first screen, under **Do you have a backup?**, press **Restore file**.
+   No activation code is needed. For an automatic backup, use the command above with its folder.
+4. The http port is the one in the backup.
 
 ### 27.6 Agent command line
 
@@ -1807,7 +1893,8 @@ Server log: `C:\ProgramData\AnyGuardian\NetGuardian\Server\logs\server-<date>.lo
   share with support through a diagnostic code.
 - **Credentials** are encrypted in the browser with each admin's vault password ([section 6.5](#65-credentials)): neither the server
   nor a backup can read them.
-- **Backups** contain the database and the server key: keep them somewhere safe.
+- **Backups** contain the server's keys: whoever has one can give orders to every PC. The downloaded ones are encrypted with your
+  password; the automatic ones are not, so keep their folder for administrators only.
 - **Students** should use standard accounts; protection and restrictions do not stop a local administrator.
 
 ---
