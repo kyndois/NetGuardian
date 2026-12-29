@@ -474,12 +474,53 @@ itself. Drawing it needs the *Manage groups* right over every PC; an admin of so
 2. **Add device → PCs and inventory**: tick PCs with an agent and devices of the inventory; search a room to tick all of it.
    A PC takes its name, IP and whether it is on from its agent.
 3. **Add detected** (with UniFi or MikroTik set up, and the right to see them): what they see and is not on the map. UniFi says
-   what each device is connected to; the MikroTik only knows the addresses. The rest of what they see may be people's phones, so it
-   comes unticked. Nothing is added on its own.
+   what each device is connected to; the MikroTik only knows the addresses. The type of each one
+   (printer, camera, phone…) is worked out from its name, from what it says of itself when it asks for an address and from its MAC; what
+   can't be told is a **PC**. Change it on the device's card if it is wrong. Phones and tablets, maybe people's own, are listed apart.
+   Only the network's own equipment and the PCs with an agent come ticked. Nothing is added on its own.
 
-- Four or more equal devices on the same switch are drawn as one, for example *24 PCs · 20 on*. Click it to see each.
+- Each device can have its **Make and model**. A PC's comes from its agent, an inventory device's from the inventory, and UniFi's and
+  MikroTik's with **Add detected**.
+- **Linked to** says which device of the inventory, or which PC, it is. Only those with an IP are offered, first the one with the same
+  IP. Linked, both share one IP: change it on either side. The card keeps its own name. Unlinked, or if the device is taken off the
+  inventory, the card keeps the last IP and model.
+- **Credentials**, on each device's card, keeps your sign-ins for it: username, password and page. They go to your own vault
+  ([section 6.5](#65-credentials)), so you must have one and open it with its password to see or add them. Only you see them:
+  another admin sees the device but not that you keep something for it. **Lock** closes the vault; it also locks by itself after 10
+  minutes without using the console. They are in **Credentials** too, and stay there if the device is removed from the map.
+- **Several at once**: tick them in **Not connected** or in **List by IP** (a search and then the box at the top ticks all it found),
+  choose **Connect to** and press **Connect**. In **Add detected** you can also choose where to connect those whose connection is not
+  known.
+- Four or more equal devices on the same switch are drawn as one icon with how many there are. Its details say, for example, *24 PCs · 20 on*. Click it to see each.
 - Click a device to change it, to connect something to it or to remove it from the map. What was connected to a removed one goes to
   **Not connected**.
+- The drawing shows each device as the icon of what it is. With the mouse on one, its name and IP unfold under it, and fold again 3 seconds
+  after the mouse leaves. **Show details** unfolds them all; each browser remembers how you left it. A dashed frame is one that does not
+  answer, and a dimmed icon a PC that is off.
+- **Place by hand**, above the drawing, puts everything more or less where it is in your school. Drag each device; what hangs from it moves
+  with it until you place it apart. **Add building** offers those of **Buildings** ([section 8.3](#83-map-of-the-buildings)), with their name, and
+  **Another building** adds one that is only here. They are drawn behind: drag them, and drag their corner to resize them. With the
+  keyboard, the arrows move and Shift + arrows resize. **Undo** goes back a step and **Arrange by itself** forgets where the devices were put.
+  Nobody else sees it until you press **Save**. A phone shows the network as a list, without places or buildings.
+- **Open its settings**, on the card of a router, a firewall, a switch or an access point, opens its own page in another tab: the one written in
+  **Settings page**, or else the one of its IP. It is opened by your browser, so your computer must reach that network.
+- **Number of ports**, on the card of a switch, a router or a firewall. **Inspect ports** then draws it with its ports: which are taken,
+  by which device and whether it answers. Below are the devices on its ports and those with **No port assigned**. Click a port to put a device on it or
+  take it off. Only what is connected by cable is there; what does not say its connection counts as cable.
+- **Watch live**, inside **Inspect ports**, finds which device is on each port when the switch cannot tell. It works from a phone, in front
+  of the switch. Do it when nobody is working: each device loses the network for some seconds.
+  1. Connect the devices to the switch on the map first: only those are watched, and only if they are PCs that are on with an agent or
+     have an IP that answers pings.
+  2. Unplug a cable. In about 5 seconds the console says who was left without network and asks for the port: choose it from the list or on
+     the drawing and press **Assign**, or **Don't assign**.
+  3. Plug the cable back in and unplug the next one.
+
+  Several at once mean that there is another switch on that cable; they can share a port. If everything falls it is probably the main
+  cable. Do not unplug the server's cable, nor the access point your phone uses. A device moved to another switch loses its port.
+- **Answers / No answer**: while the map is open, the server pings every device that has an IP and no agent, once a minute at most, and
+  the title counts those not answering. **No answer** does not always mean off: the device may be off, without network, or not allow
+  pings, as many Windows PCs and sleeping phones do. The server must be able to reach that network. It sends no alerts. Search
+  *no answer* in **List by IP** to see only those.
 - **List by IP** has every device in order of address, with search. The same IP on two devices is marked; PCs that are off
   do not count, since their address may have been given to another.
 - Each device is connected to one other. A second cable between two switches cannot be drawn.
@@ -494,7 +535,9 @@ can look at it. Changing it needs the *Manage groups* right over every PC, like 
 - The same list as the devices of the map ([section 8.3](#83-map-of-the-buildings)), with PCs and laptops without an agent,
   tablets, keyboards and mice too. **Own types** adds yours, for example *Microphone*.
 - **Add a device** enters one, or several alike at once. PCs with an agent show up by themselves.
-- Each one says where it is, or **Free**. Search by name, serial number or place, or tick **Only free**.
+- Each one says where it is, or **Free**. Search by name, serial number, IP or place, or tick **Only free**.
+- A device can have its **IP**. With one, **Add to the network map** puts it there; if the map already has something with that same IP, it
+  offers to link the two instead.
 
 **Tables**
 
@@ -1803,7 +1846,7 @@ grant it one admin at a time.
 | Network | Show the network settings · Test internet and DNS · Flush the DNS cache · Repair the network stack (needs a restart) · Prepare Windows for Wake-on-LAN |
 | Printing | Clear a stuck print queue · Show printers and jobs |
 | Windows Update | Show pending updates · Last installed updates · Repair Windows Update · Secure Boot certificates (2023) |
-| System and maintenance | Free disk space · Check the disk · Restart into the BIOS/UEFI · Restart once in safe mode · Apply group policies · Sync the clock · Check Windows files (sfc) · Repair the Windows image (DISM) · Uptime and last restart · Programs that start with Windows |
+| System and maintenance | Free disk space · Check the disk · Change the sleep time · Restart into the BIOS/UEFI · Restart once in safe mode · Apply group policies · Sync the clock · Check Windows files (sfc) · Repair the Windows image (DISM) · Uptime and last restart · Programs that start with Windows |
 | Users | User profiles and their size · Delete profiles unused for 90 days · Who is signed in · Sign in automatically as Alumno |
 | Antivirus (Defender) | Defender quick scan · Update Defender signatures · Threats Defender found |
 
@@ -1815,6 +1858,11 @@ all look unused. **Check the disk** leaves the repair for the next restart; with
 usual but gets no new start-up protections. Its answer, in Spanish, is `AL DÍA` (up to date), `CERTIFICADOS PUESTOS`
 (installed, Windows has not finished), `PENDIENTE` (missing: install Windows updates, then look for a newer BIOS),
 `NO SE APLICA` (Secure Boot is off or absent) or `SIN DATOS` (could not be read).
+
+**Change the sleep time** sets how long a PC takes to go to sleep by itself, from 5 minutes to 5 hours or **Never**. Choose it apart for
+**Plugged in** and **On battery**; **Leave as it is** does not touch one of them. It applies to everyone who uses the PC, in the power plan it
+has now, and its answer says the time before and after. **Never** also turns off hibernating by itself. A PC asleep shows as off in the
+console. If a group policy sets the time, the answer says so and the policy wins. With protection on, run it in maintenance.
 
 **Prepare Windows for Wake-on-LAN** turns on wake by magic packet on the wired network cards and turns off Fast
 Startup; Wake-on-LAN must also be on in each PC's BIOS/UEFI. **Restart into the BIOS/UEFI** works only on UEFI PCs and

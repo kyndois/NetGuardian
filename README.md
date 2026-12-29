@@ -28,7 +28,10 @@ console in a browser. It needs an activation code, and its licence sets how many
 - See before the lesson how many PCs of the classroom are ready, and why the others are not; or get it by Telegram every
   morning.
 - A map of each building, drawn in the console, with its floors, classrooms and offices, and their state.
-- A map of the network that draws itself: what is connected to what, with every IP, and what UniFi or MikroTik detect.
+- A map of the network that draws itself or that you place by hand over your buildings: what is connected to what, with every IP,
+  who answers, and what UniFi or MikroTik detect, each with its type.
+- Every switch and router drawn with its ports: who is on each, and which one it is by unplugging its cable. Their settings page and your
+  sign-ins, one click away.
 - Timetables: breaks and lunch of each year group, and bookings of the computer room or the library without clashes; the map shows which rooms are taken at any hour.
 - What each room has besides PCs: monitors, projectors, printers and more, with their brand and model.
 - An inventory made your way: tables with your own columns (options with colours, yes or no, text, real devices), a row per
@@ -49,7 +52,7 @@ console in a browser. It needs an activation code, and its licence sets how many
 - Which PCs to replace first, and why; and whether an installed program is still there after the restore.
 - Retry a command only on the PCs where it failed.
 - Windows Update from the console, with protection handled for you.
-- PowerShell script library, an administrator terminal, running programs, services and event logs.
+- PowerShell script library (sleep time, updates, disk, printing…), an administrator terminal, running programs, services and event logs.
 - Rename PCs, set IP addresses, Wake-on-LAN, restart and shut down with a countdown.
 - Every PC on the server's time, and new DeskGuardian IDs for cloned PCs that share one.
 - Network boot into a rescue system for PCs that do not start: diagnosis of disks, boot and Windows, and repairs
