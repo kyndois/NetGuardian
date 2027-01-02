@@ -37,7 +37,7 @@ at the top right of the console.
 19. [Monitoring: dashboard, details, health and history](#19-monitoring-dashboard-details-health-and-history)
 20. [Exporting data](#20-exporting-data)
 21. [History: commands and log](#21-history-commands-and-log)
-22. [Admins and permissions](#22-admins-and-permissions)
+22. [Users and permissions](#22-users-and-permissions)
 23. [Settings](#23-settings)
 24. [Telegram alerts](#24-telegram-alerts)
 25. [Network: UniFi, MikroTik and web filter](#25-network-unifi-mikrotik-and-web-filter)
@@ -125,7 +125,7 @@ The same `netguardian-server.msi` serves every school. Each school's identity an
 Run the MSI as administrator on the server PC. The first time it asks, in 7 steps:
 
 1. **Identity**: the application's name, the school's name and a welcome text for the sign-in page.
-2. **Logo**: full path to a `.png`, `.svg` or `.ico` of at most 1 MB. Empty: NetGuardian's logo.
+2. **Logo**: full path to a `.png`, `.svg` or `.ico` of at most 1 MB. Empty: only NetGuardian's icon is shown.
 3. **Theme**: Pizarra, Tinta, Ladrillo, Grafito, Ciruela or Océano; whether the console opens light, dark or like
    the computer; and the language (Spanish or English).
 4. **Network**: the http port (PCs) and the https port (console). They must differ.
@@ -205,7 +205,7 @@ stored. Leave it off on shared PCs.
 
 **Forgot your password?** works only if the server has a recovery key (`ClaveRecuperacion` in `config.inf`). Type your
 user name, the **Secret key** and a **New password**. After 15 minutes of failed tries it asks you to wait. Otherwise,
-the owner sets a new password in **Admins** ([section 22](#22-admins-and-permissions)).
+the owner sets a new password in **Users** ([section 22](#22-users-and-permissions)).
 
 The sign-in page also offers:
 
@@ -220,12 +220,12 @@ The sign-in page also offers:
 
 ### 6.1 Layout
 
-- **Left menu**: **PCs**, **Dashboard**, **Map**, **Programs**, **Maintenance**, **Inventory**, **Timetables**, **Tablets**, **UniFi**, **MikroTik** and **Web filter** (when set up),
-  **Network boot** (with its right), **Credentials**, and at the bottom **Admins** and **Settings** (only the owner has Settings), each an icon
-  with its name under it. On a phone the menu is a bar at the bottom
+- **Left menu**, in groups: **PCs**, **Maintenance**, **Programs** and **Dashboard**; **Timetables**, **Map**, **Inventory** and **Students** (with its right); **Web filter**, **MikroTik**,
+  **UniFi** and **Tablets** (these three when set up) and **Network boot** (with its right); and at the bottom **Credentials**, **Users** and **Settings**
+  (only the owner has Settings). Each is an icon with its name under it, on a tile with its group's colour. On a phone the menu is a bar at the bottom
   with the first four; the others open from **More**, with the language and **Sign out**. Menus come up from the bottom of the screen;
   the long ones open part by part.
-- **Header**: the school's name and logo, **Search PCs** (by name, IP or user), **ES / EN**, the light/dark button and
+- **Header**: the school's logo beside its name (NetGuardian's own icon is always at the top of the menu), **Search PCs** (by name, IP or user), **ES / EN**, the light/dark button and
   **Sign out**. On a phone the box is in **PCs**; elsewhere, the magnifying glass takes you there.
 - **Status bar** (bottom): total PCs, how many are online, **Live** (or **Reconnecting…** if the connection to the
   server dropped) and your name.
@@ -244,6 +244,10 @@ The **toolbar** has:
 - **Is it ready?**, with a group open ([section 13.8](#138-is-the-classroom-ready));
 - **{shown} of {total}**;
 - **Show offline** (off by default), **Only protected** and **Only those waiting for a restart**;
+- **External drives** (off until you turn it on; this browser remembers it): a mark beside every PC that has a USB stick, a USB disk or a memory card
+  plugged in now, with its name, and how many PCs do. Point at it for its size and letter. **Only with an external drive** then leaves only those. A
+  PC with agent 0.1.95 or later tells within seconds; an older one, up to an hour later, without size or letter. Phones, external Thunderbolt disks and
+  PCs with Linux are not shown. To stop them being used: **Block USB storage** ([section 18.2](#182-restrictions));
 - **Programs in view** (needs the *Install software* right and all groups): up to five programs whose mark shows beside every PC's name,
   ✓ installed, ✗ not installed, ? the PC has not reported its programs yet. Pick one from the list or write part of its
   name; the dialog says which installed names it recognises. Everyone in the school sees the same marks;
@@ -445,7 +449,7 @@ In the **group picker** on the toolbar:
 
 From the selection bar: **Group > Add to {name}** or **Remove from {name}**. From a PC's menu: **Move to group**.
 
-Admins can be limited to some groups ([section 22](#22-admins-and-permissions)). They then see only those PCs.
+Admins can be limited to some groups ([section 22](#22-users-and-permissions)). They then see only those PCs.
 
 ### 8.2 PC types
 
@@ -663,6 +667,43 @@ only inform: they do not turn on, lock or restart any PC.
   the map**, under each row. The row takes the room's name, and the map shows whether the room is taken ([section 8.3](#83-map-of-the-buildings)).
 
 ---
+
+### 8.7 Students and user supervision
+
+With **user supervision** on, a Windows PC asks who is there at every sign-in, and keeps from when to when each student used it.
+
+**The list** (**Students** > **List**). Each person has a number, a first name and, if you like, a surname and a class.
+
+- **Add student** gives the first free number, from 1001 on. You can type another.
+- **Upload Excel** reads the first sheet of an `.xlsx` (not `.xls` or `.csv`: open those in Excel and save them as `.xlsx`). It finds the
+  columns by their titles (*Nombre*, *Apellidos*, *Curso*…); check them, and the first rows, before adding. *Surname, Name* in
+  one column is split. Each student gets the next free number in the order of the list. Upload the same list again and only the
+  new ones are added; someone whose class changed counts as new.
+- **Export** saves the list with its numbers, to hand them out.
+- **Teachers**: add one entry, for example *Teachers* with number 9000, and give it to all of them. They type that name and that number.
+
+**Turning it on.** Select the PCs > **Classroom** > **Supervision on**. Whoever is signed in already is asked then. It needs
+agent 0.1.95, and somebody in the list.
+
+**At the PC.** A full-screen window asks for the name and the number. Both must be the same person's. The first name is enough;
+accents and capitals do not count. It does not say which of the two is wrong, and after each wrong try it waits a little.
+
+- It asks at every Windows sign-in, also after a restart. It does not ask when the PC wakes up or is unlocked (Win+L).
+- Two students in a row without signing out count as one: ask them to sign out.
+- Windows administrators are not asked.
+- It works with the server off: each PC keeps its own copy of the list, without names (only a hash of each word).
+- **Classroom** > **Unlock** lets someone in without a number, for that sign-in only. Nothing is recorded.
+- Linux PCs, and sessions by Remote Desktop, are not covered.
+
+**The record** (**Students** > **Usage record**): student, PC, day, from, to and time. A use starts when the student is accepted and ends at the sign-out,
+restart or shutdown. After a power cut it ends at the last minute the PC was on. A PC that was offline sends its uses when it connects again.
+Filter by dates and by student, number, class or PC, and **Export** to a file for Excel.
+
+In **PCs**, each supervised PC shows who is using it, or **Not identified**.
+
+The number says who someone is, but it is not a password: a student can type another's. The record is personal data, usually of
+minors: tell the school before turning it on. It is kept 90 days unless you change it in **Usage record** (30 days to 3 years). Deleting a student leaves their past uses,
+with the name, until they expire.
 
 ## 9. Protection and restore
 
@@ -1358,21 +1399,12 @@ See [section 9.3](#93-when-pcs-restore).
 - **Block USB storage**
 - **Block sound**
 - **Block CD and DVD**
-- **Block internet access**: blocks websites in Chrome, Edge and Firefox, except the console. Other programs with their
-  own connection can still get out.
 - **Show the icon in the taskbar**: the agent's icon on the PCs.
 
-### 18.3 Blocks by timetable
+### 18.3 Websites and internet
 
-Rules by days and hours, in the school's time zone. Each rule has:
-
-- a **Rule name**, **Days**, **From** and **To**;
-- **Websites**: **Block these websites** or **Allow only these websites** (one per line; a site includes its
-  subdomains);
-- **Programs that are closed** (one per line, for example `steam.exe`): closed as soon as they start.
-
-**Add rule** adds another. Websites are blocked through the browsers' own policies in Chrome, Edge and Firefox
-(Firefox once reopened). Rules apply every 2 seconds, also when the PC cannot reach the server.
+Blocking internet, the blocks by timetable and the school's websites are in **Web filter > On the PCs** ([section 25.6](#256-websites-on-the-pcs)).
+**Open with these PCs** in the settings takes you there with the same PCs chosen.
 
 ---
 
@@ -1453,7 +1485,7 @@ are on. Links kept to the old pages **Activity** and **Log** still work.
   several times in a row shows once with **×N**. Filter by kind (**Power**, **Classroom**, **Protection**,
   **Maintenance**, **Files**, **Remote**), **Only with failures** and, with several admins, by admin. Figures at the
   top: today, running, with failures. Click one to see its results.
-- **Log**: everything that happens in the console and on the PCs. Filter by **Source** (**Admins**,
+- **Log**: everything that happens in the console and on the PCs. Filter by **Source** (**Users**,
   **PCs**, **Server**, **Tasks**), **Only important** (the serious events, marked in red or amber), search, **Load
   more** and **Export CSV**. The same event repeated in a row shows once with **N times**; click it to see each one.
   **See results** opens the results of the command an event is about.
@@ -1465,12 +1497,12 @@ and terminal sessions, backups and polls.
 
 ---
 
-## 22. Admins and permissions
+## 22. Users and permissions
 
-**Admins** shows one card per person who can use the console: their name and user name, which PCs they reach, their
+**Users** shows one card per person who can use the console: their name and user name, which PCs they reach, their
 permissions and when they last signed in. The cards share out the page's width.
 
-**Add admin**:
+**Add user**:
 
 - **Name**, **User name** (an email or a name without spaces), **Role or note** and an **Initial password** (at least
   12 characters; **Generate** makes one). Give it to them in person.
@@ -1664,7 +1696,7 @@ one message. Its title says how many PCs (`· 12 PCs`), a 🏫 line counts them 
 | **Fault** | Someone reported a fault with a PC's QR label (what they wrote is not sent) |
 | **Unprotected after maintenance** | A PC ended its night maintenance without its protection |
 | **Morning summary** | Once a day, at the time and on the days you choose (07:45, Monday to Friday): per classroom, how many PCs are ready, how many are off, and which have a problem and why |
-| **The web filter does not answer** | AdGuard Home has been silent for 3 minutes ([section 25.5](#255-web-filter-adguard-home)). Once, until it answers again |
+| **The web filter does not answer** | AdGuard Home has been silent, or OpenDNS has not filtered, for 3 minutes ([section 25.5](#255-web-filter-adguard-home)). Once, until it answers again |
 
 The first seven, **High temperature**, **Antivirus out of date**, **Restart pending** and **The web filter does not answer** are on by default.
 **Not connected** is off by default: in the holidays it would fire for almost every PC. **Fault** and **Unprotected after
@@ -1798,13 +1830,61 @@ controller set AdGuard as the forwarder. The page then shows the controller inst
 it. Browsers can use their own encrypted DNS: run **Browsers: turn encrypted DNS off** from the script library on the PCs. It does not cover
 IPv6.
 
+**With OpenDNS instead of AdGuard Home.** The same page, with a free service of Cisco: no computer to keep on, and less to control. Turn it on
+in **ConfigGuardian > Integraciones > Filtro web (OpenDNS)**; only one of the two filters can be on. Two kinds:
+
+- **FamilyShield**: no account. It blocks pornography and cannot be customised.
+- **My account**: a free OpenDNS Home account. Type its user, its password and the name its network has in the OpenDNS panel, and allow dynamic
+  IP updates for that network there.
+
+The page then shows:
+
+- whether pornography is **really** being filtered: every time it asks OpenDNS for its own test website;
+- the school's public IP. OpenDNS knows whose rules to apply by that address, so NetGuardian sends it when it changes; **Send the IP now** does
+  it at once;
+- **Check a website**, and **Compulsory for the whole network** as above, with OpenDNS's two servers. The router goes to the second one while the
+  first does not answer. Names created in the MikroTik's own DNS stop working;
+- **Open my OpenDNS panel**: categories, and allowed or blocked websites, are changed there. OpenDNS gives other programs no way to do it, nor
+  to see what was blocked.
+
+The Telegram alert *The web filter does not answer* also tells when OpenDNS stops filtering for 3 minutes. The NetGuardian server must go out
+to the internet through the same connection as the school.
+
+### 25.6 Websites on the PCs
+
+**Web filter > On the PCs** is what NetGuardian's own agent blocks, in Chrome, Edge and Firefox, on the PCs with Windows; also when a laptop is away
+from the school. Needs the *Restrictions* right, and works with or without AdGuard Home or OpenDNS. When one of those is on, the page has two
+tabs: **On the PCs** and **On the network**.
+
+**The school's websites** count for every PC with Windows. Type one and choose:
+
+- **Always block**: it never opens, with everything under it.
+- **Allow while internet is blocked**: it opens also while internet is blocked or cut for a class (up to 30).
+
+Only an administrator who sees every PC can change them. PCs that are off get them when they connect. A website always blocked does not open either
+when a timetable or a class cut allows it; if they allow the main site (`google.com`) and only a part of it is blocked (`mail.google.com`), that part opens.
+
+**Internet on the PCs**: choose PCs, by group or by name, and then:
+
+- **Block internet**: until you open it again, also after a restart. Only the school's allowed websites and the console open. Other programs with
+  their own connection can still get out.
+- **Open internet**: takes that away, and a class cut too.
+- **Cut for a while…**: the same as **Classroom > Cut internet…** ([section 13.4](#134-cut-internet-and-give-internet-back)).
+- **Blocks by timetable…**: rules by days and hours, in the school's time zone. Each has a **Rule name**, **Days**, **From** and **To**;
+  **Websites** to block, or the only ones allowed (one per line); and **Programs that are closed** (for example `steam.exe`) as soon as they
+  start. The school's allowed websites do not open during an *Allow only these websites* rule.
+
+Firefox notices once reopened. Rules apply every 2 seconds, also when the PC cannot reach the server.
+
 ## 26. Companion programs
 
 ### 26.1 ConfigGuardian
 
 On the server's PC (Start menu; asks for administrator rights). Tabs:
 
-- **Centro**: the school's name, welcome text and logo.
+- **Centro**: the school's name, welcome text and logo. In the console the logo goes beside the school's name. On what the
+  PCs show (locked screen, messages, restart notices, polls, the blocked internet page) it goes over the lower right corner
+  of NetGuardian's icon. The PCs' windows draw `.png` and `.ico`; with an `.svg` they show only NetGuardian's icon.
 - **Aspecto**: theme, light/dark, language, and each program's displayed name.
 - **Programas**: AnyGuardian programs on this PC.
 - **Integraciones**: UniFi, MikroTik and the web filter (AdGuard Home); the first two with **Check** to pin the device's certificate, and the "prepare the router"
@@ -1907,6 +1987,7 @@ sc start "NetGuardian Server"
 | UniFi | `Activa`, `Direccion`, `ClaveApi`, `HuellaCertificado`, `Sitio` | The UniFi page. Set it up with ConfigGuardian ([section 25.1](#251-unifi)) |
 | MikroTik | `Activa`, `Direccion`, `Usuario`, `Contrasena`, `HuellaCertificado`, `WebFig` | The MikroTik page. Set it up with ConfigGuardian ([section 25.2](#252-mikrotik)) |
 | FiltroWeb | `Activa`, `Direccion`, `Usuario`, `Contrasena`, `IpDns` | The Web filter page. Set it up with ConfigGuardian ([section 25.5](#255-web-filter-adguard-home)) |
+| OpenDNS | `Activa`, `Modo` (`familia` or `cuenta`), `Usuario`, `Contrasena`, `Red` | The Web filter page with OpenDNS instead of AdGuard Home. Set it up with ConfigGuardian |
 | Knox | `Activa`, `Region`, `Cliente`, `Inquilino`, `ClaveCliente` | The Tablets page. Set it up in **Settings > Tablets** ([section 23.10](#2310-tablets-samsung-knox)) |
 
 A key with a wrong value falls back to its default and is noted in the server log. The server never fails to start
@@ -2034,12 +2115,13 @@ Server log: `C:\ProgramData\AnyGuardian\NetGuardian\Server\logs\server-<date>.lo
 | Classroom | **Lock screens** · **Send messages** (also polls and Show my screen) · **Remote control** (also View screen and the classroom view) |
 | PC settings | **Restrictions (USB, internet)** · **See and end running programs** · **Rename PCs** · **Change a PC's IP** · **Other PC settings** |
 | Deployment | **Windows Update and antivirus** · **Install software (MSI)** · **Send files** · **Run commands** (scripts, the administrator terminal, services, errors and warnings) |
-| Administration | **Manage groups** · **Scheduled tasks** · **Alerts** · **Manage admins and install PCs** |
+| Administration | **Manage groups** · **Scheduled tasks** · **Alerts** · **Manage users and install PCs** |
 | UniFi | **See the UniFi network (access points and WiFis)** · **Manage UniFi** |
 | MikroTik | **Manage the MikroTik router** |
 | Web filter | **Web filter** ([section 25.5](#255-web-filter-adguard-home)) |
 | Network boot | **Network boot** ([section 17.10](#1710-network-boot)) |
 | Tablets | **Samsung Knox tablets** ([section 23.10](#2310-tablets-samsung-knox)) |
+| Students | **Students**: the list, user supervision and the usage record ([section 8.7](#87-students-and-user-supervision)) |
 
 UniFi, MikroTik, Web filter and Tablets show only when they are set up.
 
@@ -2048,7 +2130,7 @@ UniFi, MikroTik, Web filter and Tablets show only when they are set up.
 | Profile | Permissions |
 |---|---|
 | **Teacher** | See PCs, Restore, Lock screens, Send messages |
-| **Technician** | Everything except Manage admins, Manage UniFi, Web filter, Samsung Knox tablets and seeing Administration, Classroom and Office PCs |
+| **Technician** | Everything except Manage users, Manage UniFi, Web filter, Samsung Knox tablets and seeing Administration, Classroom and Office PCs |
 | **Read only** | See PCs, activity and log |
 
 Change any tick and the profile shows **Custom**. What the Technician lacks is never part of a profile: grant it one admin at a time.

@@ -83,7 +83,9 @@ console in a browser. It needs an activation code, and its licence sets how many
 - Signed commands, https, and signed automatic updates for the server and the agents.
 - The school's own name, logo, colours and language (English or Spanish).
 - Optional UniFi (access points and WiFis) and MikroTik (interfaces, DHCP, firewall) pages.
-- Optional **web filter** against pornography for the whole network, with the free AdGuard Home: pause it, allow or block websites, see what
+- **User supervision**: PCs ask for the student's name and number at every sign-in, with a record of who used which PC and when.
+- Websites blocked or allowed on the PCs, for the whole school, by timetable or while internet is cut.
+- Optional **web filter** against pornography for the whole network, with the free AdGuard Home or OpenDNS: pause it, allow or block websites, see what
   it blocked, and make it compulsory on the MikroTik.
 - AnyGuardian licences in **Settings → Licences**: DeskGuardian and BootGuardian pair with the server, and each
   licence counts its PCs once for every program. BugGuardian and VisorGuardian are free.
