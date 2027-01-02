@@ -1,6 +1,6 @@
 # NetGuardian User Manual
 
-Version 0.1.89 · December 2026
+Version 0.1.94 · January 2027
 
 NetGuardian is a self-hosted console to manage, protect and reset the shared Windows PCs of school labs,
 libraries and offices. One server runs in the school; each PC runs a small agent; staff use the console in a web
@@ -40,7 +40,7 @@ at the top right of the console.
 22. [Admins and permissions](#22-admins-and-permissions)
 23. [Settings](#23-settings)
 24. [Telegram alerts](#24-telegram-alerts)
-25. [Network: UniFi and MikroTik](#25-network-unifi-and-mikrotik)
+25. [Network: UniFi, MikroTik and web filter](#25-network-unifi-mikrotik-and-web-filter)
 26. [Companion programs](#26-companion-programs)
 27. [Server administration](#27-server-administration)
 28. [Troubleshooting](#28-troubleshooting)
@@ -106,6 +106,7 @@ server's own clock right: the PCs follow it.
 - Students must use **standard** (non-administrator) Windows accounts.
 - Full-disk restore needs Windows **Education** or **Enterprise** with the Unified Write Filter (UWF) feature. On
   **Pro** and **Home**, NetGuardian restores the users' folders instead (see [section 9](#9-protection-and-restore)).
+- Or a 64-bit (x86-64) Linux with `systemd`, with fewer functions: see [section 7.6](#76-pcs-with-linux).
 
 **Console**
 
@@ -219,8 +220,9 @@ The sign-in page also offers:
 
 ### 6.1 Layout
 
-- **Left menu**: **PCs**, **Dashboard**, **Map**, **Programs**, **Maintenance**, **Inventory**, **Timetables**, **Tablets**, **UniFi** and **MikroTik** (when set up), **Credentials**, and at the
-  bottom **Admins** and **Settings**, each an icon with its name under it. On a phone the menu is a bar at the bottom
+- **Left menu**: **PCs**, **Dashboard**, **Map**, **Programs**, **Maintenance**, **Inventory**, **Timetables**, **Tablets**, **UniFi**, **MikroTik** and **Web filter** (when set up),
+  **Network boot** (with its right), **Credentials**, and at the bottom **Admins** and **Settings** (only the owner has Settings), each an icon
+  with its name under it. On a phone the menu is a bar at the bottom
   with the first four; the others open from **More**, with the language and **Sign out**. Menus come up from the bottom of the screen;
   the long ones open part by part.
 - **Header**: the school's name and logo, **Search PCs** (by name, IP or user), **ES / EN**, the light/dark button and
@@ -319,8 +321,8 @@ the NetGuardian server does not learn which sites you keep, but each of those si
 Every install token belongs to a group: PCs installed with it land in that group.
 
 1. Create a group for the lab ([section 8](#8-groups-and-pc-types)).
-2. Open **Settings > Tokens > Tokens…**, or **Install token** in the group's menu.
-3. Pick the **Group**, give the token a name if you like and press **Create token**.
+2. In **PCs**, open the group picker and choose **Install token** in the group's menu.
+3. Give the token a name if you like and press **Create token**.
 
 The token never expires. You can see it again from the group's menu. If it leaks, **Revoke** it and create another.
 
@@ -383,6 +385,48 @@ happened. This cannot be undone.
 
 If the agent is still installed on that PC, it shows as a rejected connection when it starts. Uninstall the agent
 first, or enrol the PC again with a token.
+
+### 7.6 PCs with Linux
+
+PCs with Linux have an agent of their own. They share the list, the groups and the maps with the Windows ones; the
+system's name and icon tell them apart, and the **Linux** filter shows only them.
+
+**Install.** In the token dialog, open the **Linux** tab, choose **.deb** (Ubuntu, Debian, Linux Mint) or **.rpm** (Fedora,
+openSUSE) and copy the command to a terminal of the PC. It downloads the package from your server, checks that it is the
+one the console says, installs it and adds the PC. For a distribution with neither (Arch, Manjaro), download
+`http://server:8080/downloads/netguardian-agent.tar.gz`, unpack it, run `sudo ./install.sh` and then
+`sudo netguardian-agent enroll --server http://server:8080 --token lk_...`.
+
+Tried on Ubuntu 24.04, Debian 13, Fedora 45 (with SELinux on) and openSUSE Leap 16.1. To install the `.rpm` without the console's
+command, add `--nosignature` to `rpm`: Fedora refuses packages without a signature of its own kind, and the console's
+SHA-256 already says that it is yours.
+
+**What works**
+
+| On Linux | Notes |
+| --- | --- |
+| Restart, Shut down, Turn on | Turning on needs a cable and Wake-on-LAN in the BIOS |
+| Sign out, Rename | The name is written in lower case and needs no restart |
+| Terminal (administrator) and Scripts | With `bash`, as root. The library has six scripts for Linux |
+| Send files, Collect files | To `/srv/netguardian/Clase`, or the folders of **Settings > File folders**. Files are not opened on arrival |
+| Agent updates | By themselves, like on Windows. If a version does not reach the server within 10 minutes, the PC goes back to the one it had and its diagnostics say why |
+| Night maintenance | Turns PCs on and off; updates and programs show as not available |
+
+The rest is only for Windows for now: protection and restore, screens and remote control, messages, lock, polls, cutting
+internet, monitoring, programs and system updates. The console does not offer them on a PC with Linux. With both systems
+selected, it says how many PCs an action leaves out.
+
+**Good to know**
+
+- Collecting never follows links made by a student, so that they cannot lead to system files. The result says how many
+  files were left out.
+- The on-screen notice before a restart needs `notify-send` (package `libnotify-bin` or `libnotify`) and a desktop.
+- **A PC with Windows and Linux** has two entries, one for each system, and takes one licence seat when NetGuardian can tell
+  that they are the same PC.
+- **Cloned disks** join as new PCs, like on Windows ([section 7.3](#73-cloning-a-lab-from-one-model-pc)).
+- **Remove the agent**: `sudo apt remove netguardian-agent` or `sudo rpm -e netguardian-agent`. To forget also what the PC is in
+  the console: `sudo apt purge netguardian-agent`, or delete `/var/lib/netguardian`.
+- **What the agent says**: `sudo journalctl -u netguardian-agent`.
 
 ---
 
@@ -688,12 +732,12 @@ PCs selected and their names show at the right of the buttons.
 
 | Group | Actions |
 |---|---|
-| **Power** | **Restart**, **Shut down**, **Power on**, **Sign out**, **Sign in…** |
+| **Power** | **Restart**, **Shut down**, **Power on**, **Sign out**, **Sign in…**, **Boot from the network** (with [network boot](#1710-network-boot) on) |
 | **Classroom** | **Message**, **Lock** / **Unlock**, **Show my screen**, **Cut internet…** / **Give internet back**, **Open web page**, **Poll**, **Past polls**, **Monitor the class** |
-| **Remote** | **Remote control**, **Running programs…**, **Terminal (administrator)…**, **Services**, **Errors and warnings**, **Why is it not working?**, **Disk space…**, **History**, **Install DeskGuardian** |
+| **Remote** | **Remote control**, **Running programs…**, **Terminal (administrator)…**, **Services**, **Errors and warnings**, **Why is it not working?**, **Disk space…**, **History**, **Install DeskGuardian**, **New DeskGuardian ID** |
 | **Files** | **Send files**, **Collect files**, **Settings** (file folders) |
 | **Maintenance** | Scripts: **Scripts and library…**; Clean-up and antivirus: **Free disk space**, **Defender: quick scan**, **Defender: update signatures**; **Printers**; Programs: **Programs**, **Install software**, **Install Windows updates**, **Update agent** |
-| **Protection** | **Restore**, **New baseline**, **Turn protection on**, **Turn protection off**, and **Settings** (restore schedule, restrictions, taskbar icon, timetable blocks) |
+| **Protection** | **Restore**, **New baseline**, **Turn protection on**, **Turn protection off**, **Apply image…** (with BootGuardian, [section 25.4](#254-system-images)), and **Settings** (restore schedule, restrictions, taskbar icon, timetable blocks) |
 | **Group** | Add to a group, or remove from the current one |
 | **PC type** | Teacher, Administration, Classroom, Office or none |
 | **More** | CSV reports ([section 20](#20-exporting-data)); This PC: **Rename**, **IP address** |
@@ -812,6 +856,8 @@ asks the PCs for the last part and keeps the summary.
 - **Last 30 minutes** asks the PCs what they remember of the last half hour, even without monitoring. Nothing is
   kept.
 - **Earlier monitorings** lists past summaries (kept 30 days), by class and **By PC**. **Delete** removes one.
+- An admin limited to some groups sees the monitorings that include their PCs, with those PCs only. Stopping or deleting one is for
+  whoever started it or can see all its PCs.
 
 ### 13.8 Is the classroom ready?
 
@@ -844,8 +890,8 @@ server; the PC opens no ports.
   device.
 - **Full screen** and **Disconnect**.
 
-A dropped connection reconnects by itself up to 3 times. Sessions have a time limit. The Log records who controlled
-which PC and for how long.
+A dropped connection reconnects by itself up to 3 times. A session lasts 4 hours at most, and ends within half a minute if the admin
+signs out, is disabled or has their access changed; the terminal too. The Log records who controlled which PC and for how long.
 
 If **DeskGuardian** is installed on the PCs and on the server, **Control with DeskGuardian** is offered too
 ([section 26.6](#266-deskguardian)).
@@ -999,7 +1045,8 @@ a file is the one handed out: it cannot tell whether the work is right.
 ### 15.3 File folders
 
 **Settings > File folders**, or **Files > Settings** with PCs selected. The owner changes them; the others see them.
-A change counts as soon as it is saved, without restarting the server. They are the same on every PC.
+A change counts as soon as it is saved, without restarting the server. They are the same on every PC; those with Linux
+have their own two folders.
 
 - **Send to (folder on the PCs)**, for example `C:\Handouts`. It is created when sending if it is not there. For the
   desktop of every user: `C:\Users\Public\Desktop\Clase`.
@@ -1073,7 +1120,7 @@ without an installer shows **No installer** and is not installed: add it in **Ed
 ### 17.1 Scripts and library
 
 **Maintenance > Scripts and library…** runs PowerShell as SYSTEM on the selected PCs, with a **Time limit**. Output and
-errors show in Results. PCs that are offline run it if they connect within the hour. On PCs with the write filter,
+errors show in Results. PCs with Linux run `bash` as root instead: choose the system before the script. PCs that are offline run it if they connect within the hour. On PCs with the write filter,
 changes last until the next restore.
 
 - **Library**: ready-made scripts grouped by **Network**, **Printing**, **Windows Update**, **System and maintenance**,
@@ -1531,12 +1578,12 @@ See [section 24](#24-telegram-alerts).
 ### 23.8 Diagnostic access
 
 Creates a read-only **Diagnostic code** so NetGuardian support can see this server's malfunctions in BugGuardian.
-Choose a **Name** and a **Duration**, then copy the code: it is shown only once. It expires by itself; **Revoke** ends it
-at once.
+Choose a **Name** and a **Duration** (1, 7 or 30 days, or **6 months**), then copy the code: it is shown only once. It expires by itself;
+**Revoke** ends it at once. Keep 6 months for support you trust to look at any time, and revoke it when you no longer need it.
 
-### 23.9 Tokens
+### 23.9 File folders
 
-**Tokens…** creates and shows the install tokens ([section 7.1](#71-create-a-group-and-a-token)).
+Where files are sent, collected and kept: see [section 15.3](#153-file-folders).
 
 ### 23.10 Tablets (Samsung Knox)
 
@@ -1617,8 +1664,9 @@ one message. Its title says how many PCs (`· 12 PCs`), a 🏫 line counts them 
 | **Fault** | Someone reported a fault with a PC's QR label (what they wrote is not sent) |
 | **Unprotected after maintenance** | A PC ended its night maintenance without its protection |
 | **Morning summary** | Once a day, at the time and on the days you choose (07:45, Monday to Friday): per classroom, how many PCs are ready, how many are off, and which have a problem and why |
+| **The web filter does not answer** | AdGuard Home has been silent for 3 minutes ([section 25.5](#255-web-filter-adguard-home)). Once, until it answers again |
 
-The first seven, **High temperature**, **Antivirus out of date** and **Restart pending** are on by default.
+The first seven, **High temperature**, **Antivirus out of date**, **Restart pending** and **The web filter does not answer** are on by default.
 **Not connected** is off by default: in the holidays it would fire for almost every PC. **Fault** and **Unprotected after
 maintenance** are off too, and so is **Morning summary**. A PC that is off counts as off, not as faulty. If the server is off at
 that time and for the next half hour, that day has no summary.
@@ -1632,7 +1680,7 @@ Blue screens and power cuts are known when the PC starts again, and may be lost 
 
 ---
 
-## 25. Network: UniFi and MikroTik
+## 25. Network: UniFi, MikroTik and web filter
 
 Both tabs appear in the left menu only when the integration is set up in ConfigGuardian on the server's PC.
 
@@ -1704,6 +1752,52 @@ Before the first use:
 
 ---
 
+### 25.5 Web filter (AdGuard Home)
+
+Stops pornography on the whole school network: PCs, phones, tablets and Chromebooks, with nothing installed on them. The filter is
+**AdGuard Home**, a free program of its own; NetGuardian controls it. Needs the *Web filter* right.
+
+**Set-up, once:**
+
+1. Install [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome#getting-started) on a computer that is always on and has a **fixed IP**. The
+   NetGuardian server's own PC will do, unless it is already a DNS server (a Windows domain controller, for example). On Windows: unzip it
+   in `C:\AdGuardHome` and run `AdGuardHome.exe -s install` there as administrator.
+2. Open `http://127.0.0.1:3000` on that computer and follow its assistant: web page on port **3000**, DNS server on port **53**, a user and a
+   long password.
+3. In that computer's firewall, allow port 53 (UDP and TCP) from the school network.
+4. In **ConfigGuardian > Integraciones > Filtro web**: the address (`127.0.0.1:3000` if it is on the server's PC), that computer's IP on the
+   network, the user and the password. Save and restart the service.
+
+**The page:**
+
+- **Adult filter** and **Safe search** (Google, Bing and others leave out explicit results; YouTube goes to restricted mode).
+- **Pause**: 15 or 30 minutes, 1 or 2 hours, for the whole network. It comes back by itself.
+- **The school's websites**: type one and **Check** it, **Always allow** it or **Always block** it, with everything under it. Rules you wrote in
+  AdGuard itself stay.
+- **Blocked in the last 24 hours**: what, which device and how many times. It is data about minors: **Keep** one day or **Nothing**. AdGuard
+  comes set to keep 90 days; the page says so until you choose.
+
+**Compulsory for the whole network** (needs the MikroTik set up, and its right): **Make it compulsory** tells the router to
+
+- hand out AdGuard as the DNS, and `1.1.1.3` second;
+- send to AdGuard the questions of whoever has another DNS set by hand;
+- ask AdGuard itself every 30 seconds. If it does not answer, everyone is sent to `1.1.1.3`, which also filters pornography but does not know
+  your lists; when it answers, back to AdGuard. The page says when that is so;
+- close port 853, one of the ways of encrypted DNS.
+
+As any change to the router, it is on trial for 2 minutes: open a website from a PC of each network before keeping it. The page also says
+**Halfway** when someone changes those rules on the router, or puts another before them; **Put it right** mends it. **Stop forcing it** removes only those rules and puts the earlier DNS back.
+
+If the router was connected before 0.1.94, the page asks for one more permission for its user the first time, and gives the line to type in
+WinBox: the router needs it to ask AdGuard. Turning AdGuard off takes up to half a minute to be noticed.
+
+**With a Windows domain**, the PCs must keep the domain's DNS, so that network's DHCP stays as it is and the page says so. On the domain
+controller set AdGuard as the forwarder. The page then shows the controller instead of each PC.
+
+**What it does not do:** it sees the name of a website, not its content, so Reddit or X are open or closed whole. A VPN or mobile data get round
+it. Browsers can use their own encrypted DNS: run **Browsers: turn encrypted DNS off** from the script library on the PCs. It does not cover
+IPv6.
+
 ## 26. Companion programs
 
 ### 26.1 ConfigGuardian
@@ -1713,7 +1807,7 @@ On the server's PC (Start menu; asks for administrator rights). Tabs:
 - **Centro**: the school's name, welcome text and logo.
 - **Aspecto**: theme, light/dark, language, and each program's displayed name.
 - **Programas**: AnyGuardian programs on this PC.
-- **Integraciones**: UniFi and MikroTik, with **Check** to pin the device's certificate, and the "prepare the router"
+- **Integraciones**: UniFi, MikroTik and the web filter (AdGuard Home); the first two with **Check** to pin the device's certificate, and the "prepare the router"
   help.
 
 On saving it offers to restart the **NetGuardian Server** service. The PCs get the new look when they reconnect. On
@@ -1724,6 +1818,11 @@ managed PCs ConfigGuardian only shows the values and explains they are changed o
 A read-only window for NetGuardian support: the server's malfunctions, PCs' problems and server logs. On the server's
 PC it offers this school the first time; you only paste a diagnostic code (**Settings > Diagnostic access**).
 
+Each problem says what is wrong, **Why** and **What to do**, and keeps the original message. **PC breakdown** marks the faults of the PC
+itself, apart from the programs': a failing or worn disk (which one, and how worn), a worn battery, blue screens with what usually
+causes that code, heat, sudden shutdowns, a changed part, and the faults the school's staff report with the PC's label (the kind, not
+what they wrote). Filter them with **Source**. **Copy as report** takes the explanation too.
+
 ### 26.3 VisorGuardian
 
 Opens, in a readable window, the diagnostic tool's report (`diagnostico-<PC>.json`) and the console's exported CSV files
@@ -1733,7 +1832,7 @@ Opens, in a readable window, the diagnostic tool's report (`diagnostico-<PC>.jso
 ### 26.4 Diagnostic tool
 
 *Diagnóstico de NetGuardian* is in the Start menu of every PC with the agent. For a PC that will not install, download
-it from **Add PCs**, take it on a USB drive and press **Generar informe**. It checks, from the network, the DNS, ports,
+it from the token dialog ([section 7.1](#71-create-a-group-and-a-token)), take it on a USB drive and press **Generar informe**. It checks, from the network, the DNS, ports,
 https and certificate of each server address; on the server itself (as administrator) it also checks its files,
 `config.inf`, ports, firewall, scheduled task and backups, even when the server cannot start. It shows what it found
 and what to do, and saves a file for support. Windows may warn that it does not recognise the program: press **More
@@ -1777,8 +1876,8 @@ cut off, the password stays, and the new ID shows in Results. With the write fil
 ### 27.2 config.inf
 
 `C:\ProgramData\AnyGuardian\NetGuardian\Server\config.inf`. Only the PC's administrators can change it. Each key has a
-comment above it. The console shows these values but cannot change them. After changing something, restart the
-service:
+comment above it. The console only changes `NombresHttps`, the folders of `[Aula]`, the backups' folder and `[Knox]`.
+After changing something here, restart the service:
 
 ```bat
 sc stop "NetGuardian Server"
@@ -1790,6 +1889,7 @@ sc start "NetGuardian Server"
 | Red | `Puerto` | http port (default 8080) |
 | Red | `PuertoHttps` | https port (default 8443) |
 | Red | `RedirigirHttps` | 1: http pages go to https; 0: no |
+| Red | `NombresHttps` | Public names or IPs for the certificate, comma separated ([section 23.4](#234-https-certificate)) |
 | Aula | `CarpetaPCs` | Folder on the PCs where files are sent |
 | Aula | `CarpetaPCsRecogida` | Folder on the PCs files are collected from (empty: the same as `CarpetaPCs`) |
 | Aula | `CarpetaRecogida` | Folder of the server or the network for collected files (empty: zips only) |
@@ -1802,7 +1902,12 @@ sc start "NetGuardian Server"
 | Actualizaciones | `Hora` | Hour of the automatic install, 0-23 (default 3) |
 | Actualizaciones | `Origen` | Where updates come from (empty: NetGuardian's site; `no`: do not look) |
 | Actualizaciones | `PilotoAgentes` | Limit agent updates to one group (and its subgroups) |
+| DeskGuardian | `Automatico` | 1: PCs without DeskGuardian, or with an older one, install it by themselves, once per version; 0: only from the console |
 | DeskGuardian | `Reparar` | 1 (default): reinstall the server's DeskGuardian on PCs that report another build |
+| UniFi | `Activa`, `Direccion`, `ClaveApi`, `HuellaCertificado`, `Sitio` | The UniFi page. Set it up with ConfigGuardian ([section 25.1](#251-unifi)) |
+| MikroTik | `Activa`, `Direccion`, `Usuario`, `Contrasena`, `HuellaCertificado`, `WebFig` | The MikroTik page. Set it up with ConfigGuardian ([section 25.2](#252-mikrotik)) |
+| FiltroWeb | `Activa`, `Direccion`, `Usuario`, `Contrasena`, `IpDns` | The Web filter page. Set it up with ConfigGuardian ([section 25.5](#255-web-filter-adguard-home)) |
+| Knox | `Activa`, `Region`, `Cliente`, `Inquilino`, `ClaveCliente` | The Tablets page. Set it up in **Settings > Tablets** ([section 23.10](#2310-tablets-samsung-knox)) |
 
 A key with a wrong value falls back to its default and is noted in the server log. The server never fails to start
 because of it.
@@ -1898,7 +2003,10 @@ Server log: `C:\ProgramData\AnyGuardian\NetGuardian\Server\logs\server-<date>.lo
 - **Signed commands**: every command is signed with the school's key; agents refuse anything else. Agent and server
   updates are checked against signatures and hashes before they run.
 - **Encrypted connections**: the console uses https; agents move to an encrypted connection pinned to the server's key.
-- **Permissions and scope**: give each admin only the rights and groups they need. PC types hide staff PCs.
+- **Permissions and scope**: give each admin only the rights and groups they need. PC types hide staff PCs. Changing an admin's access,
+  disabling them or giving them a new password signs them out everywhere, and what they had open (the live list, remote control, a
+  terminal) ends within half a minute.
+- **The console's page** cannot be shown inside another site's page, and the browser runs only the console's own programs in it.
 - **Powerful rights**: **Run commands** (scripts and the administrator terminal) and **Remote control** give full control
   of a PC. Grant them only to trusted technicians. There is no two-factor sign-in yet: these rights rely on the
   permission, the school's signature and the Log.
@@ -1919,7 +2027,8 @@ Server log: `C:\ProgramData\AnyGuardian\NetGuardian\Server\logs\server-<date>.lo
 
 | Section | Permissions |
 |---|---|
-| View | **See PCs, activity and log** · **Export data** · **See teachers' PCs** |
+| View | **See PCs, activity and log** · **Export data** |
+| PC types | **See teachers' PCs** · **See Administration PCs** · **See Classroom PCs** · **See Office PCs** ([section 8.2](#82-pc-types)) |
 | Restore and protection | **Restore** · **Save baseline** · **Turn protection on and off** · **When they restore** |
 | Power | **Restart and shut down** · **Power on (Wake-on-LAN)** |
 | Classroom | **Lock screens** · **Send messages** (also polls and Show my screen) · **Remote control** (also View screen and the classroom view) |
@@ -1928,26 +2037,30 @@ Server log: `C:\ProgramData\AnyGuardian\NetGuardian\Server\logs\server-<date>.lo
 | Administration | **Manage groups** · **Scheduled tasks** · **Alerts** · **Manage admins and install PCs** |
 | UniFi | **See the UniFi network (access points and WiFis)** · **Manage UniFi** |
 | MikroTik | **Manage the MikroTik router** |
+| Web filter | **Web filter** ([section 25.5](#255-web-filter-adguard-home)) |
+| Network boot | **Network boot** ([section 17.10](#1710-network-boot)) |
+| Tablets | **Samsung Knox tablets** ([section 23.10](#2310-tablets-samsung-knox)) |
+
+UniFi, MikroTik, Web filter and Tablets show only when they are set up.
 
 ### 30.2 Profiles
 
 | Profile | Permissions |
 |---|---|
 | **Teacher** | See PCs, Restore, Lock screens, Send messages |
-| **Technician** | Everything except Manage admins and Manage UniFi |
+| **Technician** | Everything except Manage admins, Manage UniFi, Web filter, Samsung Knox tablets and seeing Administration, Classroom and Office PCs |
 | **Read only** | See PCs, activity and log |
 
-Change any tick and the profile shows **Custom**. Manage UniFi (WiFi passwords and changes) is never part of a profile:
-grant it one admin at a time.
+Change any tick and the profile shows **Custom**. What the Technician lacks is never part of a profile: grant it one admin at a time.
 
 ### 30.3 Script library
 
 | Category | Scripts |
 |---|---|
-| Network | Show the network settings · Test internet and DNS · Flush the DNS cache · Repair the network stack (needs a restart) · Prepare Windows for Wake-on-LAN |
+| Network | Show the network settings · Test internet and DNS · Flush the DNS cache · Turn encrypted DNS off in the browsers · Repair the network stack (needs a restart) · Set Windows up for Wake-on-LAN |
 | Printing | Clear a stuck print queue · Show printers and jobs |
 | Windows Update | Show pending updates · Last installed updates · Repair Windows Update · Secure Boot certificates (2023) |
-| System and maintenance | Free disk space · Check the disk · Change the sleep time · Restart into the BIOS/UEFI · Restart once in safe mode · Apply group policies · Sync the clock · Check Windows files (sfc) · Repair the Windows image (DISM) · Uptime and last restart · Programs that start with Windows |
+| System and maintenance | Free disk space · Check the disk · Change the sleep time · Restart into the BIOS/UEFI · Restart in safe mode (once) · Apply group policies · Sync the clock · Check Windows files (sfc) · Repair the Windows image (DISM) · Uptime and last restart · Programs that start with Windows |
 | Users | User profiles and their size · Delete profiles unused for 90 days · Who is signed in · Sign in automatically as Alumno |
 | Antivirus (Defender) | Defender quick scan · Update Defender signatures · Threats Defender found |
 
@@ -1965,9 +2078,9 @@ usual but gets no new start-up protections. Its answer, in Spanish, is `AL DÍA`
 has now, and its answer says the time before and after. **Never** also turns off hibernating by itself. A PC asleep shows as off in the
 console. If a group policy sets the time, the answer says so and the policy wins. With protection on, run it in maintenance.
 
-**Prepare Windows for Wake-on-LAN** turns on wake by magic packet on the wired network cards and turns off Fast
+**Set Windows up for Wake-on-LAN** turns on wake by magic packet on the wired network cards and turns off Fast
 Startup; Wake-on-LAN must also be on in each PC's BIOS/UEFI. **Restart into the BIOS/UEFI** works only on UEFI PCs and
-restarts after 30 seconds. **Restart once in safe mode** starts Windows once in safe mode with networking, with the
+restarts after 30 seconds. **Restart in safe mode (once)** starts Windows once in safe mode with networking, with the
 agent running so the PC stays in the console; the next restart goes back to normal Windows.
 
 ### 30.4 Features that need a recent agent
@@ -1982,7 +2095,10 @@ agent running so the PC stays in the console; the next restart goes back to norm
 | Administrator terminal, high temperature alert, Connection column | 0.1.72 |
 | Restart pending alert (counts from the server's 0.1.74 on) | 0.1.71 |
 | Partitions | 0.1.79 |
+| Growing C: up to the most Windows allows on an MBR disk | 0.1.82 |
 | Night updates and shutdown, start-up times, end time of the internet cut | 0.1.85 |
+| USB devices in the hardware alerts, projectors told from monitors | 0.1.86 |
+| The PC's clock on the server's time, the new DeskGuardian ID shown at once | 0.1.88 |
 | A restart shown as done only once Windows has started again | 0.1.89 |
 
 Agents update themselves from the server ([section 23.3](#233-agent-updates)).

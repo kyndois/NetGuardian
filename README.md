@@ -21,6 +21,10 @@ console in a browser. It needs an activation code, and its licence sets how many
 - Restore on restart, on sign-out, after idle time, hourly, daily, weekly or on demand.
 - Maintenance mode, new baselines and software installs that survive the restore.
 
+**PCs with Linux too**
+- An agent for the most used distributions (.deb, .rpm and .tar.gz): power, rename, terminal, scripts, files and its own
+  updates, in the same console. Restore, screens and programs are only for Windows for now.
+
 **Run the classroom**
 - Live thumbnails of every screen, view a screen, or take remote control in the browser.
 - Messages, screen lock, show your screen on every PC, open a web page.
@@ -71,7 +75,7 @@ console in a browser. It needs an activation code, and its licence sets how many
 - A full log of what every admin did.
 
 **Built for schools**
-- Admin accounts with fine-grained permissions, limited to their own labs.
+- Admin accounts with fine-grained permissions, limited to their own labs. Taking them away also ends what the admin had open.
 - A vault for each admin's passwords and links, encrypted in the browser: in groups if you like; nobody else can open it, not even the owner.
 - Groups by lab or building, and PC types that keep staff PCs out of reach.
 - Clone a lab from one model PC: clones join by themselves in the right group.
@@ -79,6 +83,8 @@ console in a browser. It needs an activation code, and its licence sets how many
 - Signed commands, https, and signed automatic updates for the server and the agents.
 - The school's own name, logo, colours and language (English or Spanish).
 - Optional UniFi (access points and WiFis) and MikroTik (interfaces, DHCP, firewall) pages.
+- Optional **web filter** against pornography for the whole network, with the free AdGuard Home: pause it, allow or block websites, see what
+  it blocked, and make it compulsory on the MikroTik.
 - AnyGuardian licences in **Settings → Licences**: DeskGuardian and BootGuardian pair with the server, and each
   licence counts its PCs once for every program. BugGuardian and VisorGuardian are free.
 
